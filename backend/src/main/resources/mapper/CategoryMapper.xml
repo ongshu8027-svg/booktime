@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.booktime.backend.mapper.CategoryMapper">
+
+    <select id="findAll" resultType="com.booktime.backend.domain.Category">
+        SELECT CATEGORY_ID, NAME, PARENT_ID, SORT_ORDER
+        FROM CATEGORY
+        ORDER BY SORT_ORDER, CATEGORY_ID
+    </select>
+
+</mapper>
