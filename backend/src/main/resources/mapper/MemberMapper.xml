@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.booktime.backend.mapper.MemberMapper">
+
+    <select id="countByLoginId" resultType="int">
+        SELECT COUNT(*) FROM MEMBER WHERE LOGIN_ID = #{loginId}
+    </select>
+
+    <select id="countByNickname" resultType="int">
+        SELECT COUNT(*) FROM MEMBER WHERE NICKNAME = #{nickname}
+    </select>
+
+    <select id="countByEmail" resultType="int">
+        SELECT COUNT(*) FROM MEMBER WHERE EMAIL = #{email}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="memberId" keyColumn="MEMBER_ID">
+        INSERT INTO MEMBER (LOGIN_ID, PASSWORD, NICKNAME, EMAIL)
+        VALUES (#{loginId}, #{password}, #{nickname}, #{email})
+    </insert>
+
+</mapper>
