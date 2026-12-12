@@ -1,0 +1,17 @@
+# IntelliJ 개인 설정
+.idea/
+*.iml
+
+# 빌드 결과물
+backend/target/
+
+# 비밀 정보가 들어갈 설정 파일 (나중에 만들 것)
+backend/src/main/resources/application-local.properties
+
+# 프론트 (나중에 만들 것)
+frontend/node_modules/
+frontend/dist/
+
+# OS
+.DS_Store
+Thumbs.db
