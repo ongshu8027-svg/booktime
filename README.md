@@ -41,8 +41,8 @@ v1은 대학 졸업작품으로, 동작은 했지만 구조적인 문제가 많�
 
 **필수**
 - [x] 카테고리 목록 조회 (2단계)
-- [ ] 회원가입 / 아이디·닉네임 중복 확인
-- [ ] 로그인 / 로그아웃 (새로고침해도 유지)
+- [x] 회원가입 / 아이디·닉네임 중복 확인
+- [x] 로그인 / 로그아웃 (새로고침해도 유지)
 - [ ] 리뷰 목록 (페이지네이션, 카테고리 필터)
 - [ ] 리뷰 상세 / 작성 / 수정 / 삭제 (작성자만)
 - [ ] 마이페이지 - 내가 쓴 리뷰
@@ -82,9 +82,12 @@ v1은 대학 졸업작품으로, 동작은 했지만 구조적인 문제가 많�
 | 메서드 | URL | 설명 | 상태 |
 |---|---|---|---|
 | GET | `/api/categories` | 카테고리 목록 (대분류 안에 소분류) | ✅ |
-| POST | `/api/members` | 회원가입 | 🚧 |
-| GET | `/api/members/check-login-id` | 아이디 중복 확인 | 🚧 |
-| POST | `/api/auth/login` | 로그인 | 🚧 |
+| POST | `/api/members` | 회원가입 | ✅ |
+| GET | `/api/members/check-login-id` | 아이디 중복 확인 | ✅ |
+| GET | `/api/members/check-nickname` | 닉네임 중복 확인 | ✅ |
+| POST | `/api/auth/login` | 로그인 (세션) | ✅ |
+| POST | `/api/auth/logout` | 로그아웃 | ✅ |
+| GET | `/api/auth/me` | 로그인한 내 정보 | ✅ |
 | GET | `/api/reviews` | 리뷰 목록 (페이지·카테고리·검색·정렬) | 🚧 |
 | GET | `/api/reviews/{id}` | 리뷰 상세 | 🚧 |
 | POST | `/api/reviews` | 리뷰 작성 | 🚧 |
@@ -110,6 +113,10 @@ v1은 대학 졸업작품으로, 동작은 했지만 구조적인 문제가 많�
 **MyBatis `Content is not allowed in prolog`**
 - 원인: Mapper XML 파일 첫 줄 `<?xml` 앞에 공백이 들어감
 - 해결: XML 선언이 파일의 첫 글자가 되도록 수정
+
+**Spring Security 추가 후 모든 API가 기본 로그인 페이지로 이동**
+- 원인: Spring Security는 추가하는 순간 모든 요청에 인증을 요구하고, 기본 로그인 폼(`/login`)으로 보냄
+- 해결: `SecurityConfig`에서 기본 로그인 폼을 끄고, 카테고리 조회·회원가입·로그인 등 공개 API만 `permitAll()`로 지정. 나머지는 인증 필요, 인증 실패는 401로 응답
 
 <br>
 
