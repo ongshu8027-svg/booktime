@@ -156,10 +156,10 @@ const Label = styled.label`
 const Row = styled.div`
   display: flex;
   gap: 8px;
+  & > input { flex: 1; }
 `;
 
 const Input = styled.input`
-  flex: 1;
   min-width: 0;
   height: 44px;
   padding: 0 12px;
