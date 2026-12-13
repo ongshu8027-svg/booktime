@@ -9,4 +9,5 @@ public interface MemberMapper {
     int countByNickname(String nickname);
     int countByEmail(String email);
     void insert(Member member);
+    Member findByLoginId(String loginId);
 }

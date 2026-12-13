@@ -20,4 +20,10 @@
         VALUES (#{loginId}, #{password}, #{nickname}, #{email})
     </insert>
 
+    <select id="findByLoginId" resultType="com.booktime.backend.domain.Member">
+        SELECT MEMBER_ID, LOGIN_ID, PASSWORD, NICKNAME, EMAIL, ROLE, STATUS, CREATED_AT
+        FROM MEMBER
+        WHERE LOGIN_ID = #{loginId}
+    </select>
+
 </mapper>
