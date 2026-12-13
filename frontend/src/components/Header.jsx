@@ -1,14 +1,42 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
+import { useAuthStore } from '../store/authStore';
+import { logout } from '../api/authApi';
 
 function Header() {
+  const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
+  const checked = useAuthStore((s) => s.checked);
+  const clearUser = useAuthStore((s) => s.clearUser);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      clearUser(); // 서버 요청이 실패해도 화면에서는 로그아웃 처리
+      navigate('/');
+    }
+  };
+
   return (
     <Bar>
       <Inner>
         <Logo to="/"><span>Book</span>Time</Logo>
-        <Nav>
-          <NavLink to="/signup">회원가입</NavLink>
-        </Nav>
+        {checked && (
+          <Nav>
+            {user ? (
+              <>
+                <Nickname>{user.nickname}님</Nickname>
+                <NavButton type="button" onClick={handleLogout}>로그아웃</NavButton>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login">로그인</NavLink>
+                <NavLink to="/signup">회원가입</NavLink>
+              </>
+            )}
+          </Nav>
+        )}
       </Inner>
     </Bar>
   );
@@ -39,7 +67,14 @@ const Logo = styled(Link)`
 
 const Nav = styled.nav`
   display: flex;
+  align-items: center;
   gap: 8px;
+`;
+
+const Nickname = styled.span`
+  font-size: 14px;
+  font-weight: 700;
+  margin-right: 4px;
 `;
 
 const NavLink = styled(Link)`
@@ -49,6 +84,17 @@ const NavLink = styled(Link)`
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;
+  &:hover { background: var(--accent-soft); }
+`;
+
+const NavButton = styled.button`
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 14px;
   &:hover { background: var(--accent-soft); }
 `;
 

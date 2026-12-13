@@ -62,7 +62,7 @@ function SignupPage() {
     try {
       await signup(form);
       alert('회원가입이 완료되었습니다!');
-      navigate('/');
+      navigate('/login');
     } catch (err) {
       setSubmitError(err.message);
     }
