@@ -1,7 +1,10 @@
 package com.booktime.backend.service;
 
 import com.booktime.backend.domain.Review;
+import com.booktime.backend.dto.PageResponse;
 import com.booktime.backend.dto.ReviewCreateRequest;
+import com.booktime.backend.dto.ReviewDetailResponse;
+import com.booktime.backend.dto.ReviewListItem;
 import com.booktime.backend.mapper.CategoryMapper;
 import com.booktime.backend.mapper.ReviewMapper;
 import lombok.RequiredArgsConstructor;
@@ -9,11 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-import org.springframework.web.server.ResponseStatusException;
-import com.booktime.backend.dto.PageResponse;
-import com.booktime.backend.dto.ReviewListItem;
-import com.booktime.backend.dto.ReviewDetailResponse;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -27,29 +27,11 @@ public class ReviewService {
 
     @Transactional
     public Long create(Long memberId, ReviewCreateRequest request, MultipartFile coverImage) {
-        // 1) 없는 카테고리면 400 (확인 안 하면 FK 에러로 500이 됨)
-        if (categoryMapper.countById(request.getCategoryId()) == 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "존재하지 않는 카테고리입니다.");
-        }
-
-        // 2) 리뷰 제목을 비웠으면 책 제목으로 채우기
-        String reviewTitle = StringUtils.hasText(request.getReviewTitle())
-                ? request.getReviewTitle()
-                : request.getBookTitle();
-
-        // 3) 요청 DTO → DB에 넣을 Review로 옮기기
         Review review = new Review();
         review.setMemberId(memberId);
-        review.setCategoryId(request.getCategoryId());
-        review.setReviewTitle(reviewTitle);
+        applyRequest(review, request);
         review.setCoverImage(fileStorageService.save(coverImage));
-        review.setBookTitle(request.getBookTitle());
-        review.setAuthor(request.getAuthor());
-        review.setRating(request.getRating());
-        review.setReadDate(request.getReadDate());
-        review.setContent(request.getContent());
 
-        // 4) 저장하면 DB가 만든 번호가 reviewId에 채워짐
         reviewMapper.insert(review);
         return review.getReviewId();
     }
@@ -71,5 +53,63 @@ public class ReviewService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 리뷰입니다.");
         }
         return review;
+    }
+
+    @Transactional
+    public void update(Long reviewId, Long memberId, ReviewCreateRequest request, MultipartFile coverImage) {
+        Review review = getMyReview(reviewId, memberId);
+        applyRequest(review, request);
+
+        // 새 사진이 있을 때만 교체, 없으면 기존 사진 유지
+        String oldCover = review.getCoverImage();
+        String newCover = fileStorageService.save(coverImage);
+        if (newCover != null) {
+            review.setCoverImage(newCover);
+        }
+
+        reviewMapper.update(review);
+
+        if (newCover != null) {
+            fileStorageService.delete(oldCover);
+        }
+    }
+
+    @Transactional
+    public void delete(Long reviewId, Long memberId) {
+        Review review = getMyReview(reviewId, memberId);
+        reviewMapper.delete(reviewId);
+        fileStorageService.delete(review.getCoverImage());
+    }
+
+    // 리뷰를 찾고, 내 글이 맞는지 확인
+    private Review getMyReview(Long reviewId, Long memberId) {
+        Review review = reviewMapper.findById(reviewId);
+        if (review == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 리뷰입니다.");
+        }
+        if (!review.getMemberId().equals(memberId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인이 작성한 리뷰만 수정·삭제할 수 있습니다.");
+        }
+        return review;
+    }
+
+    // 요청 값을 Review에 옮기기 (작성·수정 공통)
+    private void applyRequest(Review review, ReviewCreateRequest request) {
+        if (categoryMapper.countById(request.getCategoryId()) == 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "존재하지 않는 카테고리입니다.");
+        }
+
+        // 리뷰 제목을 비웠으면 책 제목으로 채우기
+        String reviewTitle = StringUtils.hasText(request.getReviewTitle())
+                ? request.getReviewTitle()
+                : request.getBookTitle();
+
+        review.setCategoryId(request.getCategoryId());
+        review.setReviewTitle(reviewTitle);
+        review.setBookTitle(request.getBookTitle());
+        review.setAuthor(request.getAuthor());
+        review.setRating(request.getRating());
+        review.setReadDate(request.getReadDate());
+        review.setContent(request.getContent());
     }
 }

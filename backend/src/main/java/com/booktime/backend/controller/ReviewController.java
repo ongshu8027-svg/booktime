@@ -46,4 +46,18 @@ public class ReviewController {
         Long memberId = (loginMember == null) ? null : loginMember.getMemberId();
         return reviewService.getReview(reviewId, memberId);
     }
+
+    @PutMapping(value = "/{reviewId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public void update(@PathVariable Long reviewId,
+                       @AuthenticationPrincipal LoginMember loginMember,
+                       @Valid @RequestPart("review") ReviewCreateRequest request,
+                       @RequestPart(value = "coverImage", required = false) MultipartFile coverImage) {
+        reviewService.update(reviewId, loginMember.getMemberId(), request, coverImage);
+    }
+
+    @DeleteMapping("/{reviewId}")
+    public void delete(@PathVariable Long reviewId,
+                       @AuthenticationPrincipal LoginMember loginMember) {
+        reviewService.delete(reviewId, loginMember.getMemberId());
+    }
 }

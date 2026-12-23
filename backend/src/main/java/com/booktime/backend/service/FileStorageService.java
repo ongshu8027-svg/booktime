@@ -1,5 +1,6 @@
 package com.booktime.backend.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ import java.nio.file.Path;
 import java.util.Set;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class FileStorageService {
 
@@ -50,5 +52,18 @@ public class FileStorageService {
         }
 
         return "/uploads/" + savedName;
+    }
+
+    // 더 이상 안 쓰는 사진 삭제. 실패해도 리뷰 처리는 막지 않고 기록만 남김
+    public void delete(String savedPath) {
+        if (savedPath == null) {
+            return;
+        }
+        try {
+            String fileName = Path.of(savedPath).getFileName().toString();
+            Files.deleteIfExists(uploadDir.resolve(fileName));
+        } catch (IOException e) {
+            log.warn("파일 삭제 실패: {}", savedPath, e);
+        }
     }
 }

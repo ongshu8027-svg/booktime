@@ -20,4 +20,7 @@ public interface ReviewMapper {
 
     ReviewDetailResponse findDetail(@Param("reviewId") Long reviewId,
                                     @Param("memberId") Long memberId);
+    Review findById(Long reviewId);
+    void update(Review review);
+    void delete(Long reviewId);
 }

@@ -97,4 +97,30 @@
         WHERE R.REVIEW_ID = #{reviewId}
     </select>
 
+    <!-- 수정·삭제 전에 작성자 확인용 -->
+    <select id="findById" resultType="com.booktime.backend.domain.Review">
+        SELECT REVIEW_ID, MEMBER_ID, CATEGORY_ID, REVIEW_TITLE, BOOK_TITLE, AUTHOR, RATING,
+        READ_DATE, CONTENT, COVER_IMAGE, CREATED_AT, UPDATED_AT
+        FROM REVIEW
+        WHERE REVIEW_ID = #{reviewId}
+    </select>
+
+    <update id="update">
+        UPDATE REVIEW
+        SET CATEGORY_ID  = #{categoryId},
+        REVIEW_TITLE = #{reviewTitle},
+        BOOK_TITLE   = #{bookTitle},
+        AUTHOR       = #{author},
+        RATING       = #{rating},
+        READ_DATE    = #{readDate, jdbcType=DATE},
+        CONTENT      = #{content, jdbcType=CLOB},
+        COVER_IMAGE  = #{coverImage, jdbcType=VARCHAR},
+        UPDATED_AT   = SYSDATE
+        WHERE REVIEW_ID = #{reviewId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM REVIEW WHERE REVIEW_ID = #{reviewId}
+    </delete>
+
 </mapper>
