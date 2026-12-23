@@ -28,10 +28,12 @@ function ReviewCard({ review }) {
 const Card = styled(Link)`
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  padding: 16px;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 16px;
-  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(49, 38, 29, 0.06);
   color: var(--text);
   text-decoration: none;
   &:hover { border-color: var(--accent); }
@@ -41,10 +43,14 @@ const Body = styled.div`
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 16px;
+  margin-top: 14px;
 `;
 
 const Category = styled.span`
+  align-self: flex-start;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: var(--accent-soft);
   font-size: 12px;
   font-weight: 700;
   color: var(--accent-text);

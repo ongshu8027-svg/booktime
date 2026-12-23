@@ -53,6 +53,16 @@ function HomePage() {
 
   return (
     <Page>
+      <Hero>
+        <div>
+          <Eyebrow>READ · REVIEW · RECORD</Eyebrow>
+          <HeroTitle>읽은 책을 기록하고,<br />생각을 나누는 시간</HeroTitle>
+          <HeroText>나만의 독서 기록을 BookTime에 차곡차곡 쌓아보세요.</HeroText>
+        </div>
+        <HeroMark aria-hidden="true">BT.</HeroMark>
+      </Hero>
+
+      <SectionTitle>책 둘러보기</SectionTitle>
       <CategoryChips categories={categories} selectedId={categoryId} onSelect={handleSelect} />
 
       <SectionTitle>최신 리뷰</SectionTitle>
@@ -90,6 +100,41 @@ const Page = styled.div`
   max-width: 1120px;
   margin: 0 auto;
   padding: 32px 24px;
+`;
+
+const Hero = styled.section`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32px 38px;
+  border-radius: 20px;
+  background: #F5EDE6;
+`;
+
+const Eyebrow = styled.div`
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--accent-text);
+`;
+
+const HeroTitle = styled.h1`
+  margin: 10px 0;
+  font-size: 29px;
+  line-height: 1.35;
+`;
+
+const HeroText = styled.p`
+  margin: 0;
+  color: var(--muted);
+`;
+
+const HeroMark = styled.div`
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -4px;
+  color: #D9A48B;
+  @media (max-width: 600px) { display: none; }
 `;
 
 const SectionTitle = styled.h2`
