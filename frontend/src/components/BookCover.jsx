@@ -15,18 +15,19 @@ function pickColor(title) {
 }
 
 // 표지 사진이 있으면 사진, 없으면 책 제목으로 만든 대체 표지
-function BookCover({ src, title }) {
+// height: 표지 높이(px). 안 보내면 220
+function BookCover({ src, title, height = 220 }) {
   if (src) {
-    return <Photo src={src} alt={`${title} 표지`} />;
+    return <Photo $height={height} src={src} alt={`${title} 표지`} />;
   }
   const [from, to] = pickColor(title);
-  return <Fallback $from={from} $to={to}>{title}</Fallback>;
+  return <Fallback $height={height} $from={from} $to={to}>{title}</Fallback>;
 }
 
 const Photo = styled.img`
   display: block;
   width: 100%;
-  height: 220px;
+  height: ${(p) => p.$height}px;
   border-radius: 9px;
   background: #F5EDE6;
   object-fit: contain; /* 사진이 잘리지 않게 전체를 보여줌 */
@@ -34,7 +35,7 @@ const Photo = styled.img`
 
 const Fallback = styled.div`
   width: 100%;
-  height: 220px;
+  height: ${(p) => p.$height}px;
   border-radius: 9px;
   display: flex;
   align-items: center;

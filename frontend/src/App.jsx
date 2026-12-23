@@ -4,6 +4,7 @@ import Header from './components/Header';
 import HomePage from './pages/HomePage';
 import SignupPage from './pages/SignupPage';
 import LoginPage from './pages/LoginPage';
+import ReviewDetailPage from './pages/ReviewDetailPage';
 import { useAuthStore } from './store/authStore';
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/reviews/:reviewId" element={<ReviewDetailPage />} />
       </Routes>
     </>
   );
