@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
+import RequireAuth from './components/RequireAuth';
 import HomePage from './pages/HomePage';
 import SignupPage from './pages/SignupPage';
 import LoginPage from './pages/LoginPage';
 import ReviewDetailPage from './pages/ReviewDetailPage';
+import ReviewFormPage from './pages/ReviewFormPage';
 import { useAuthStore } from './store/authStore';
 
 function App() {
@@ -22,6 +24,10 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reviews/:reviewId" element={<ReviewDetailPage />} />
+        <Route
+          path="/reviews/new"
+          element={<RequireAuth><ReviewFormPage /></RequireAuth>}
+        />
       </Routes>
     </>
   );

@@ -27,3 +27,29 @@ export function fetchReview(reviewId) {
 export function deleteReview(reviewId) {
   return fetch(`/api/reviews/${reviewId}`, { method: 'DELETE' }).then(handleResponse);
 }
+
+// 글 내용(JSON)과 사진을 한 번에 보내기 위한 묶음
+function toFormData(review, coverImage) {
+  const formData = new FormData();
+  formData.append('review', new Blob([JSON.stringify(review)], { type: 'application/json' }));
+  if (coverImage) {
+    formData.append('coverImage', coverImage);
+  }
+  return formData;
+}
+
+// 리뷰 작성
+export function createReview(review, coverImage) {
+  return fetch('/api/reviews', {
+    method: 'POST',
+    body: toFormData(review, coverImage),
+  }).then(handleResponse);
+}
+
+// 리뷰 수정 (본인만). coverImage가 없으면 기존 사진 유지
+export function updateReview(reviewId, review, coverImage) {
+  return fetch(`/api/reviews/${reviewId}`, {
+    method: 'PUT',
+    body: toFormData(review, coverImage),
+  }).then(handleResponse);
+}
