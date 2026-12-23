@@ -139,34 +139,35 @@ function ReviewFormPage() {
         const review = { ...form, readDate: form.readDate || null };
         setSubmitting(true); // 두 번 눌러서 글이 두 개 생기는 것 방지
         try {
-                  if (isEdit) {
-        await updateReview(reviewId, review, file);
-        navigate(`/reviews/${reviewId}`, { replace: true });
-      } else {
-        const created = await createReview(review, file);
-        navigate(`/reviews/${created.reviewId}`, { replace: true });
-      }
+            if (isEdit) {
+                await updateReview(reviewId, review, file);
+                navigate(`/reviews/${reviewId}`, { replace: true });
+            } else {
+                const created = await createReview(review, file);
+                navigate(`/reviews/${created.reviewId}`, { replace: true });
+            }
         } catch (err) {
             setSubmitError(err.message);
             setSubmitting(false);
         }
     };
-
-      if (!ready) return <Page><Message>불러오는 중...</Message></Page>;
+    
+    if (loadError) return <Page><Message role="alert">{loadError}</Message></Page>;
+    if (!ready) return <Page><Message>불러오는 중...</Message></Page>;
 
     return (
         <Page>
-                  <PageTitle>{isEdit ? '리뷰 수정하기' : '리뷰 작성하기'}</PageTitle>
+            <PageTitle>{isEdit ? '리뷰 수정하기' : '리뷰 작성하기'}</PageTitle>
 
             <Form onSubmit={handleSubmit} noValidate>
                 <CoverArea>
                     <BookCover
-                                    src={previewUrl || oldCover}
+                        src={previewUrl || oldCover}
                         title={form.bookTitle || '표지 미리보기'}
                         height={320}
                     />
                     <FileLabel>
-                                   {previewUrl || oldCover ? '사진 바꾸기' : '표지 사진 고르기'}
+                        {previewUrl || oldCover ? '사진 바꾸기' : '표지 사진 고르기'}
                         <input type="file" accept=".jpg,.jpeg,.png,.webp" onChange={handleFile} />
                     </FileLabel>
                     {file && <TextButton type="button" onClick={clearFile}>고른 사진 취소</TextButton>}
