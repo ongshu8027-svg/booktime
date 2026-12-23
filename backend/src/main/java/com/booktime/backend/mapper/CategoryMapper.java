@@ -8,4 +8,5 @@ import java.util.List;
 @Mapper
 public interface CategoryMapper {
     List<Category> findAll();
+    int countById(Long categoryId);
 }

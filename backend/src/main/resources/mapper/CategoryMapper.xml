@@ -9,4 +9,8 @@
         ORDER BY SORT_ORDER, CATEGORY_ID
     </select>
 
+    <select id="countById" resultType="int">
+        SELECT COUNT(*) FROM CATEGORY WHERE CATEGORY_ID = #{categoryId}
+    </select>
+
 </mapper>

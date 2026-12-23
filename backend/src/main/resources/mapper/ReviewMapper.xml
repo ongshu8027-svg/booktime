@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.booktime.backend.mapper.ReviewMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="reviewId" keyColumn="REVIEW_ID">
+        INSERT INTO REVIEW (MEMBER_ID, CATEGORY_ID, REVIEW_TITLE, BOOK_TITLE, AUTHOR, RATING, READ_DATE, CONTENT)
+        VALUES (#{memberId}, #{categoryId}, #{reviewTitle}, #{bookTitle}, #{author}, #{rating},
+        #{readDate, jdbcType=DATE}, #{content, jdbcType=CLOB})
+    </insert>
+
+</mapper>
