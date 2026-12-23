@@ -10,6 +10,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
+import com.booktime.backend.dto.PageResponse;
+import com.booktime.backend.dto.ReviewListItem;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -44,5 +48,15 @@ public class ReviewService {
         // 4) 저장하면 DB가 만든 번호가 reviewId에 채워짐
         reviewMapper.insert(review);
         return review.getReviewId();
+    }
+    public PageResponse<ReviewListItem> getReviews(Long categoryId, int page, int size) {
+        // 이상한 값 보정: page는 1 이상, size는 1~50
+        int safePage = Math.max(page, 1);
+        int safeSize = Math.min(Math.max(size, 1), 50);
+        long offset = (long) (safePage - 1) * safeSize;
+
+        List<ReviewListItem> content = reviewMapper.findPage(categoryId, offset, safeSize);
+        long total = reviewMapper.countAll(categoryId);
+        return new PageResponse<>(content, safePage, safeSize, total);
     }
 }

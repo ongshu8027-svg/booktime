@@ -9,4 +9,35 @@
         #{readDate, jdbcType=DATE}, #{content, jdbcType=CLOB})
     </insert>
 
+    <!-- 목록과 개수가 같이 쓰는 조건 -->
+    <sql id="listCondition">
+        <where>
+            <if test="categoryId != null">
+                (C.CATEGORY_ID = #{categoryId} OR C.PARENT_ID = #{categoryId})
+            </if>
+        </where>
+    </sql>
+
+    <select id="findPage" resultType="com.booktime.backend.dto.ReviewListItem">
+        SELECT R.REVIEW_ID, R.REVIEW_TITLE, R.BOOK_TITLE, R.AUTHOR, R.RATING,
+        R.COVER_IMAGE, R.CREATED_AT,
+        M.NICKNAME,
+        C.NAME AS CATEGORY_NAME,
+        (SELECT COUNT(*) FROM REVIEW_LIKE L WHERE L.REVIEW_ID = R.REVIEW_ID) AS LIKE_COUNT,
+        (SELECT COUNT(*) FROM REVIEW_COMMENT RC WHERE RC.REVIEW_ID = R.REVIEW_ID) AS COMMENT_COUNT
+        FROM REVIEW R
+        JOIN MEMBER M ON M.MEMBER_ID = R.MEMBER_ID
+        JOIN CATEGORY C ON C.CATEGORY_ID = R.CATEGORY_ID
+        <include refid="listCondition"/>
+        ORDER BY R.CREATED_AT DESC, R.REVIEW_ID DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM REVIEW R
+        JOIN CATEGORY C ON C.CATEGORY_ID = R.CATEGORY_ID
+        <include refid="listCondition"/>
+    </select>
+
 </mapper>

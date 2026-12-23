@@ -1,9 +1,19 @@
 package com.booktime.backend.mapper;
 
 import com.booktime.backend.domain.Review;
+import com.booktime.backend.dto.ReviewListItem;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 @Mapper
 public interface ReviewMapper {
     void insert(Review review);
+
+    List<ReviewListItem> findPage(@Param("categoryId") Long categoryId,
+                                  @Param("offset") long offset,
+                                  @Param("size") int size);
+
+    long countAll(@Param("categoryId") Long categoryId);
 }
