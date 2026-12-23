@@ -18,3 +18,5 @@ Thumbs.db
 # AI 도구 설정 (개인용)
 CLAUDE.md
 .claude/
+
+uploads/

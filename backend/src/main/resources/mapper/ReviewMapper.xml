@@ -3,10 +3,12 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.booktime.backend.mapper.ReviewMapper">
 
+    <!-- 리뷰 작성 -->
     <insert id="insert" useGeneratedKeys="true" keyProperty="reviewId" keyColumn="REVIEW_ID">
-        INSERT INTO REVIEW (MEMBER_ID, CATEGORY_ID, REVIEW_TITLE, BOOK_TITLE, AUTHOR, RATING, READ_DATE, CONTENT)
+        INSERT INTO REVIEW (MEMBER_ID, CATEGORY_ID, REVIEW_TITLE, BOOK_TITLE, AUTHOR, RATING,
+        READ_DATE, CONTENT, COVER_IMAGE)
         VALUES (#{memberId}, #{categoryId}, #{reviewTitle}, #{bookTitle}, #{author}, #{rating},
-        #{readDate, jdbcType=DATE}, #{content, jdbcType=CLOB})
+        #{readDate, jdbcType=DATE}, #{content, jdbcType=CLOB}, #{coverImage, jdbcType=VARCHAR})
     </insert>
 
     <!-- 목록과 개수가 같이 쓰는 조건 -->
@@ -18,6 +20,7 @@
         </where>
     </sql>
 
+    <!-- 리뷰 목록 -->
     <select id="findPage" resultType="com.booktime.backend.dto.ReviewListItem">
         SELECT R.REVIEW_ID, R.REVIEW_TITLE, R.BOOK_TITLE, R.AUTHOR, R.RATING,
         R.COVER_IMAGE, R.CREATED_AT,
@@ -38,6 +41,60 @@
         FROM REVIEW R
         JOIN CATEGORY C ON C.CATEGORY_ID = R.CATEGORY_ID
         <include refid="listCondition"/>
+    </select>
+
+    <!-- 리뷰 상세 -->
+    <resultMap id="reviewDetailMap" type="com.booktime.backend.dto.ReviewDetailResponse">
+        <id property="reviewId" column="REVIEW_ID"/>
+        <result property="reviewTitle" column="REVIEW_TITLE"/>
+        <result property="bookTitle" column="BOOK_TITLE"/>
+        <result property="author" column="AUTHOR"/>
+        <result property="rating" column="RATING"/>
+        <result property="readDate" column="READ_DATE"/>
+        <result property="content" column="CONTENT" jdbcType="CLOB"/>
+        <result property="coverImage" column="COVER_IMAGE"/>
+        <result property="likeCount" column="LIKE_COUNT"/>
+        <result property="liked" column="LIKED"/>
+        <result property="bookmarked" column="BOOKMARKED"/>
+        <result property="prevReviewId" column="PREV_REVIEW_ID"/>
+        <result property="nextReviewId" column="NEXT_REVIEW_ID"/>
+        <result property="createdAt" column="CREATED_AT"/>
+        <result property="updatedAt" column="UPDATED_AT"/>
+        <association property="category"
+                     javaType="com.booktime.backend.dto.ReviewDetailResponse$CategoryInfo">
+            <id property="categoryId" column="CATEGORY_ID"/>
+            <result property="name" column="CATEGORY_NAME"/>
+            <result property="parentName" column="PARENT_NAME"/>
+        </association>
+        <association property="writer"
+                     javaType="com.booktime.backend.dto.ReviewDetailResponse$WriterInfo">
+            <id property="memberId" column="MEMBER_ID"/>
+            <result property="nickname" column="NICKNAME"/>
+        </association>
+    </resultMap>
+
+    <select id="findDetail" resultMap="reviewDetailMap">
+        SELECT R.REVIEW_ID, R.REVIEW_TITLE, R.BOOK_TITLE, R.AUTHOR, R.RATING,
+        R.READ_DATE, R.CONTENT, R.COVER_IMAGE, R.CREATED_AT, R.UPDATED_AT,
+        C.CATEGORY_ID, C.NAME AS CATEGORY_NAME, P.NAME AS PARENT_NAME,
+        M.MEMBER_ID, M.NICKNAME,
+        (SELECT COUNT(*) FROM REVIEW_LIKE L
+        WHERE L.REVIEW_ID = R.REVIEW_ID) AS LIKE_COUNT,
+        (SELECT COUNT(*) FROM REVIEW_LIKE L
+        WHERE L.REVIEW_ID = R.REVIEW_ID
+        AND L.MEMBER_ID = #{memberId, jdbcType=NUMERIC}) AS LIKED,
+        (SELECT COUNT(*) FROM BOOKMARK B
+        WHERE B.REVIEW_ID = R.REVIEW_ID
+        AND B.MEMBER_ID = #{memberId, jdbcType=NUMERIC}) AS BOOKMARKED,
+        (SELECT MAX(X.REVIEW_ID) FROM REVIEW X
+        WHERE X.REVIEW_ID &lt; R.REVIEW_ID) AS PREV_REVIEW_ID,
+        (SELECT MIN(X.REVIEW_ID) FROM REVIEW X
+        WHERE X.REVIEW_ID &gt; R.REVIEW_ID) AS NEXT_REVIEW_ID
+        FROM REVIEW R
+        JOIN MEMBER M ON M.MEMBER_ID = R.MEMBER_ID
+        JOIN CATEGORY C ON C.CATEGORY_ID = R.CATEGORY_ID
+        LEFT JOIN CATEGORY P ON P.CATEGORY_ID = C.PARENT_ID
+        WHERE R.REVIEW_ID = #{reviewId}
     </select>
 
 </mapper>

@@ -12,6 +12,8 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 import com.booktime.backend.dto.PageResponse;
 import com.booktime.backend.dto.ReviewListItem;
+import com.booktime.backend.dto.ReviewDetailResponse;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -21,9 +23,10 @@ public class ReviewService {
 
     private final ReviewMapper reviewMapper;
     private final CategoryMapper categoryMapper;
+    private final FileStorageService fileStorageService;
 
     @Transactional
-    public Long create(Long memberId, ReviewCreateRequest request) {
+    public Long create(Long memberId, ReviewCreateRequest request, MultipartFile coverImage) {
         // 1) 없는 카테고리면 400 (확인 안 하면 FK 에러로 500이 됨)
         if (categoryMapper.countById(request.getCategoryId()) == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "존재하지 않는 카테고리입니다.");
@@ -39,6 +42,7 @@ public class ReviewService {
         review.setMemberId(memberId);
         review.setCategoryId(request.getCategoryId());
         review.setReviewTitle(reviewTitle);
+        review.setCoverImage(fileStorageService.save(coverImage));
         review.setBookTitle(request.getBookTitle());
         review.setAuthor(request.getAuthor());
         review.setRating(request.getRating());
@@ -49,6 +53,7 @@ public class ReviewService {
         reviewMapper.insert(review);
         return review.getReviewId();
     }
+
     public PageResponse<ReviewListItem> getReviews(Long categoryId, int page, int size) {
         // 이상한 값 보정: page는 1 이상, size는 1~50
         int safePage = Math.max(page, 1);
@@ -58,5 +63,13 @@ public class ReviewService {
         List<ReviewListItem> content = reviewMapper.findPage(categoryId, offset, safeSize);
         long total = reviewMapper.countAll(categoryId);
         return new PageResponse<>(content, safePage, safeSize, total);
+    }
+
+    public ReviewDetailResponse getReview(Long reviewId, Long memberId) {
+        ReviewDetailResponse review = reviewMapper.findDetail(reviewId, memberId);
+        if (review == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 리뷰입니다.");
+        }
+        return review;
     }
 }

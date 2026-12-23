@@ -12,6 +12,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import com.booktime.backend.dto.PageResponse;
 import com.booktime.backend.dto.ReviewListItem;
+import com.booktime.backend.dto.ReviewDetailResponse;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/reviews")
@@ -20,10 +23,12 @@ public class ReviewController {
 
     private final ReviewService reviewService;
 
-    @PostMapping
-    public ResponseEntity<ReviewCreateResponse> create(@AuthenticationPrincipal LoginMember loginMember,
-                                                       @Valid @RequestBody ReviewCreateRequest request) {
-        Long reviewId = reviewService.create(loginMember.getMemberId(), request);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ReviewCreateResponse> create(
+            @AuthenticationPrincipal LoginMember loginMember,
+            @Valid @RequestPart("review") ReviewCreateRequest request,
+            @RequestPart(value = "coverImage", required = false) MultipartFile coverImage) {
+        Long reviewId = reviewService.create(loginMember.getMemberId(), request, coverImage);
         return ResponseEntity.status(HttpStatus.CREATED).body(new ReviewCreateResponse(reviewId));
     }
 
@@ -32,5 +37,13 @@ public class ReviewController {
                                                    @RequestParam(defaultValue = "1") int page,
                                                    @RequestParam(defaultValue = "10") int size) {
         return reviewService.getReviews(categoryId, page, size);
+    }
+
+    @GetMapping("/{reviewId}")
+    public ReviewDetailResponse getReview(@PathVariable Long reviewId,
+                                          @AuthenticationPrincipal LoginMember loginMember) {
+        // 비로그인이면 loginMember가 null
+        Long memberId = (loginMember == null) ? null : loginMember.getMemberId();
+        return reviewService.getReview(reviewId, memberId);
     }
 }

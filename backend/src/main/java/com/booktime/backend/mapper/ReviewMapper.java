@@ -4,6 +4,7 @@ import com.booktime.backend.domain.Review;
 import com.booktime.backend.dto.ReviewListItem;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import com.booktime.backend.dto.ReviewDetailResponse;
 
 import java.util.List;
 
@@ -16,4 +17,7 @@ public interface ReviewMapper {
                                   @Param("size") int size);
 
     long countAll(@Param("categoryId") Long categoryId);
+
+    ReviewDetailResponse findDetail(@Param("reviewId") Long reviewId,
+                                    @Param("memberId") Long memberId);
 }

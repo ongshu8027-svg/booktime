@@ -24,13 +24,14 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/reviews").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/reviews", "/api/reviews/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/members").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/members/check-login-id",
                                 "/api/members/check-nickname").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/reviews", "/api/reviews/*", "/uploads/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 // 로그인 안 한 사람 → 403 대신 401
@@ -51,4 +52,6 @@ public class SecurityConfig {
         provider.setPasswordEncoder(passwordEncoder);
         return new ProviderManager(provider);
     }
+
+
 }
