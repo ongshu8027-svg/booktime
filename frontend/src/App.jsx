@@ -26,7 +26,11 @@ function App() {
         <Route path="/reviews/:reviewId" element={<ReviewDetailPage />} />
         <Route
           path="/reviews/new"
-          element={<RequireAuth><ReviewFormPage /></RequireAuth>}
+          element={<RequireAuth><ReviewFormPage key="new" /></RequireAuth>}
+        />
+        <Route
+          path="/reviews/:reviewId/edit"
+          element={<RequireAuth><ReviewFormPage key="edit" /></RequireAuth>}
         />
       </Routes>
     </>
