@@ -1,46 +1,86 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import styled from 'styled-components';
 import { fetchCategories } from '../api/categoryApi';
+import { fetchReviews } from '../api/reviewApi';
+import CategoryChips from '../components/CategoryChips';
+import ReviewCard from '../components/ReviewCard';
 
 function HomePage() {
+  // 고른 카테고리와 페이지는 주소(?categoryId=1&page=2)에 저장
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryId = Number(searchParams.get('categoryId')) || null;
+  const page = Number(searchParams.get('page')) || 1;
+
   const [categories, setCategories] = useState([]);
-  const [selectedId, setSelectedId] = useState(null);
+  const [result, setResult] = useState(null); // 목록 응답 전체 (아직 못 받았으면 null)
   const [error, setError] = useState('');
 
+  // 카테고리는 처음 한 번만
   useEffect(() => {
     fetchCategories()
       .then(setCategories)
       .catch((e) => setError(e.message));
   }, []);
 
-  const selected = categories.find((c) => c.categoryId === selectedId);
+  // 카테고리나 페이지가 바뀔 때마다 목록 다시 불러오기
+  useEffect(() => {
+    let ignore = false;
+    fetchReviews({ categoryId, page })
+      .then((data) => {
+        if (ignore) return;
+        setResult(data);
+        setError('');
+      })
+      .catch((e) => {
+        if (!ignore) setError(e.message);
+      });
+    return () => {
+      ignore = true; // 그사이 다른 칩을 눌렀으면 늦게 온 옛날 응답은 버림
+    };
+  }, [categoryId, page]);
+
+  const handleSelect = (id) => {
+    setSearchParams(id ? { categoryId: id } : {}); // 카테고리를 바꾸면 1페이지부터
+  };
+
+  const movePage = (nextPage) => {
+    const next = { page: nextPage };
+    if (categoryId) next.categoryId = categoryId;
+    setSearchParams(next);
+    window.scrollTo(0, 0);
+  };
 
   return (
     <Page>
-      {error && <ErrorText>{error}</ErrorText>}
+      <CategoryChips categories={categories} selectedId={categoryId} onSelect={handleSelect} />
 
-      <ChipRow>
-        <Chip $active={selectedId === null} onClick={() => setSelectedId(null)}>
-          전체
-        </Chip>
-        {categories.map((c) => (
-          <Chip
-            key={c.categoryId}
-            $active={c.categoryId === selectedId}
-            onClick={() => setSelectedId(c.categoryId)}
-          >
-            {c.name}
-          </Chip>
-        ))}
-      </ChipRow>
+      <SectionTitle>최신 리뷰</SectionTitle>
 
-      {selected && selected.children.length > 0 && (
-        <SubRow>
-          <SubLabel>세부 장르</SubLabel>
-          {selected.children.map((sub) => (
-            <SubChip key={sub.categoryId}>{sub.name}</SubChip>
+      {error && <ErrorText role="alert">{error}</ErrorText>}
+      {!error && !result && <Message>불러오는 중...</Message>}
+      {!error && result && result.content.length === 0 && (
+        <Message>아직 등록된 리뷰가 없어요.</Message>
+      )}
+
+      {!error && result && result.content.length > 0 && (
+        <Grid>
+          {result.content.map((review) => (
+            <ReviewCard key={review.reviewId} review={review} />
           ))}
-        </SubRow>
+        </Grid>
+      )}
+
+      {!error && result && result.totalPages > 1 && (
+        <Pagination>
+          <PageButton type="button" disabled={page <= 1} onClick={() => movePage(page - 1)}>
+            이전
+          </PageButton>
+          <span>{page} / {result.totalPages}</span>
+          <PageButton type="button" disabled={page >= result.totalPages} onClick={() => movePage(page + 1)}>
+            다음
+          </PageButton>
+        </Pagination>
       )}
     </Page>
   );
@@ -52,49 +92,44 @@ const Page = styled.div`
   padding: 32px 24px;
 `;
 
-const ChipRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+const SectionTitle = styled.h2`
+  margin: 36px 0 16px;
+  font-size: 22px;
 `;
 
-const Chip = styled.button`
-  height: 38px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid ${(p) => (p.$active ? 'var(--accent)' : '#E6E2DB')};
-  background: ${(p) => (p.$active ? 'var(--accent)' : 'var(--card)')};
-  color: ${(p) => (p.$active ? '#fff' : 'var(--text)')};
-  font-size: 14px;
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
 `;
 
-const SubRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-`;
-
-const SubLabel = styled.span`
-  font-size: 12px;
-  font-weight: 700;
+const Message = styled.p`
+  padding: 60px 0;
+  text-align: center;
   color: var(--muted);
-  margin-right: 4px;
-`;
-
-const SubChip = styled.button`
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid #E6E2DB;
-  background: var(--card);
-  color: var(--text);
-  font-size: 13px;
 `;
 
 const ErrorText = styled.p`
   color: #A8321E;
+`;
+
+const Pagination = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 32px;
+  font-size: 14px;
+`;
+
+const PageButton = styled.button`
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  &:disabled { opacity: 0.4; cursor: default; }
 `;
 
 export default HomePage;
