@@ -22,7 +22,8 @@ public class SecurityConfig {
         http
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
-                .csrf(csrf -> csrf.disable())
+                // React처럼 화면이 따로 있는 앱용 CSRF 설정 (확인표를 쿠키로 줌)
+                .csrf(csrf -> csrf.spa())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/categories", "/api/reviews", "/api/reviews/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/members").permitAll()
@@ -36,6 +37,13 @@ public class SecurityConfig {
                 )
                 // 로그인 안 한 사람 → 403 대신 401
                 .exceptionHandling(e -> e
+                        // 확인표가 없거나 틀리면 403 (에러 형식 통일)
+                        .accessDeniedHandler((request, response, ex) -> {
+                            response.setStatus(403);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write(
+                                    "{\"status\":403,\"code\":\"FORBIDDEN\",\"message\":\"요청을 확인할 수 없습니다. 새로고침한 뒤 다시 시도해주세요.\"}");
+                        })
                         .authenticationEntryPoint((request, response, ex) -> {
                             response.setStatus(401);
                             response.setContentType("application/json;charset=UTF-8");

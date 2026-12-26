@@ -1,5 +1,5 @@
-import { handleResponse } from './client';
+import { handleResponse, request } from './client';
 
 export function fetchCategories() {
-  return fetch('/api/categories').then(handleResponse);
+  return request('/api/categories').then(handleResponse);
 }
