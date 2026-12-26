@@ -10,6 +10,7 @@ import ReviewFormPage from './pages/ReviewFormPage';
 import MyPage from './pages/MyPage';
 import { useAuthStore } from './store/authStore';
 import NotFoundPage from './pages/NotFoundPage';
+import Footer from './components/Footer';
 
 function App() {
   const init = useAuthStore((s) => s.init);
@@ -37,6 +38,7 @@ function App() {
         <Route path="/me" element={<RequireAuth><MyPage /></RequireAuth>} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      <Footer />
     </>
   );
 }
