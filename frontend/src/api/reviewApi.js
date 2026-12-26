@@ -9,6 +9,11 @@ export function fetchReviews({ categoryId, page = 1, size = 12 }) {
   return request(`/api/reviews?${params}`).then(handleResponse);
 }
 
+// 인기 리뷰: 좋아요 많은 순
+export function fetchPopularReviews(size = 4) {
+  return request(`/api/reviews/popular?size=${size}`).then(handleResponse);
+}
+
 // 리뷰 상세
 export function fetchReview(reviewId) {
   return request(`/api/reviews/${reviewId}`).then(handleResponse);

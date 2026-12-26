@@ -43,6 +43,12 @@ public class ReviewService {
         return findReviews(null, categoryId, page, size);
     }
 
+    // 인기 리뷰 (좋아요 많은 순, 1~12개)
+    public List<ReviewListItem> getPopularReviews(int size) {
+        int safeSize = Math.min(Math.max(size, 1), 12);
+        return reviewMapper.findPopular(safeSize);
+    }
+
     // 내가 쓴 리뷰 목록
     public PageResponse<ReviewListItem> getMyReviews(Long memberId, int page, int size) {
         return findReviews(memberId, null, page, size);

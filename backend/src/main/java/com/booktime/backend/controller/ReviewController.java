@@ -16,6 +16,7 @@ import com.booktime.backend.dto.ReviewDetailResponse;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
 import com.booktime.backend.dto.LikeResponse;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/reviews")
@@ -38,6 +39,11 @@ public class ReviewController {
                                                    @RequestParam(defaultValue = "1") int page,
                                                    @RequestParam(defaultValue = "10") int size) {
         return reviewService.getReviews(categoryId, page, size);
+    }
+
+    @GetMapping("/popular")
+    public List<ReviewListItem> getPopularReviews(@RequestParam(defaultValue = "4") int size) {
+        return reviewService.getPopularReviews(size);
     }
 
     @GetMapping("/{reviewId}")

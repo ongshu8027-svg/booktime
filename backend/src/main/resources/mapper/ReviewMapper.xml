@@ -23,8 +23,15 @@
         </where>
     </sql>
 
-    <!-- 리뷰 목록 -->
-    <select id="findPage" resultType="com.booktime.backend.dto.ReviewListItem">
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM REVIEW R
+        JOIN CATEGORY C ON C.CATEGORY_ID = R.CATEGORY_ID
+        <include refid="listCondition"/>
+    </select>
+
+    <!-- 최신 목록과 인기 목록이 같이 쓰는 조회 부분 -->
+    <sql id="listSelect">
         SELECT R.REVIEW_ID, R.REVIEW_TITLE, R.BOOK_TITLE, R.AUTHOR, R.RATING,
         R.COVER_IMAGE, R.CREATED_AT,
         M.NICKNAME,
@@ -34,16 +41,22 @@
         FROM REVIEW R
         JOIN MEMBER M ON M.MEMBER_ID = R.MEMBER_ID
         JOIN CATEGORY C ON C.CATEGORY_ID = R.CATEGORY_ID
+    </sql>
+
+    <!-- 리뷰 목록 -->
+    <select id="findPage" resultType="com.booktime.backend.dto.ReviewListItem">
+        <include refid="listSelect"/>
         <include refid="listCondition"/>
         ORDER BY R.CREATED_AT DESC, R.REVIEW_ID DESC
         OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
     </select>
 
-    <select id="countAll" resultType="long">
-        SELECT COUNT(*)
-        FROM REVIEW R
-        JOIN CATEGORY C ON C.CATEGORY_ID = R.CATEGORY_ID
-        <include refid="listCondition"/>
+    <!-- 인기 리뷰: 좋아요가 1개 이상인 글만, 많은 순 -->
+    <select id="findPopular" resultType="com.booktime.backend.dto.ReviewListItem">
+        <include refid="listSelect"/>
+        WHERE EXISTS (SELECT 1 FROM REVIEW_LIKE L WHERE L.REVIEW_ID = R.REVIEW_ID)
+        ORDER BY LIKE_COUNT DESC, R.CREATED_AT DESC, R.REVIEW_ID DESC
+        FETCH FIRST #{size} ROWS ONLY
     </select>
 
     <!-- 리뷰 상세 -->

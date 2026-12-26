@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import styled from 'styled-components';
 import { fetchCategories } from '../api/categoryApi';
-import { fetchReviews } from '../api/reviewApi';
+import { fetchPopularReviews, fetchReviews } from '../api/reviewApi';
 import CategoryChips from '../components/CategoryChips';
 import ReviewCard from '../components/ReviewCard';
 
@@ -14,6 +14,7 @@ function HomePage() {
 
   const [categories, setCategories] = useState([]);
   const [result, setResult] = useState(null); // 목록 응답 전체 (아직 못 받았으면 null)
+  const [popular, setPopular] = useState([]); // 인기 리뷰
   const [error, setError] = useState('');
 
   // 카테고리는 처음 한 번만
@@ -21,6 +22,13 @@ function HomePage() {
     fetchCategories()
       .then(setCategories)
       .catch((e) => setError(e.message));
+  }, []);
+
+  // 인기 리뷰도 처음 한 번만. 못 불러와도 최신 리뷰는 보여야 해서 에러는 띄우지 않음
+  useEffect(() => {
+    fetchPopularReviews()
+      .then(setPopular)
+      .catch(() => setPopular([]));
   }, []);
 
   // 카테고리나 페이지가 바뀔 때마다 목록 다시 불러오기
@@ -51,6 +59,9 @@ function HomePage() {
     window.scrollTo(0, 0);
   };
 
+  // 인기 리뷰는 홈 첫 화면에서만 (카테고리를 고르거나 2페이지로 가면 숨김)
+  const showPopular = !categoryId && page === 1 && popular.length > 0;
+
   return (
     <Page>
       <Hero>
@@ -64,6 +75,17 @@ function HomePage() {
 
       <SectionTitle>책 둘러보기</SectionTitle>
       <CategoryChips categories={categories} selectedId={categoryId} onSelect={handleSelect} />
+
+      {showPopular && (
+        <>
+          <SectionTitle>인기 리뷰</SectionTitle>
+          <Grid>
+            {popular.map((review) => (
+              <ReviewCard key={review.reviewId} review={review} />
+            ))}
+          </Grid>
+        </>
+      )}
 
       <SectionTitle>최신 리뷰</SectionTitle>
 

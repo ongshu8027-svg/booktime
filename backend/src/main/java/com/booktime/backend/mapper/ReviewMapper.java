@@ -27,4 +27,5 @@ public interface ReviewMapper {
     void insertLike(@Param("reviewId") Long reviewId, @Param("memberId") Long memberId);
     void deleteLike(@Param("reviewId") Long reviewId, @Param("memberId") Long memberId);
     int countLikes(Long reviewId);
+    List<ReviewListItem> findPopular(int size);
 }
