@@ -36,7 +36,12 @@ public class SecurityConfig {
                 )
                 // 로그인 안 한 사람 → 403 대신 401
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                        .authenticationEntryPoint((request, response, ex) -> {
+                            response.setStatus(401);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write(
+                                    "{\"status\":401,\"code\":\"UNAUTHORIZED\",\"message\":\"로그인이 필요합니다.\"}");
+                        }))
                 // POST /api/auth/logout → 세션 삭제, 200 응답
                 .logout(logout -> logout
                         .logoutUrl("/api/auth/logout")

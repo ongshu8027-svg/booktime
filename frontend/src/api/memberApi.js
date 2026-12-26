@@ -1,11 +1,5 @@
 // 응답 처리 공통: 실패하면 서버가 보낸 message로 에러를 던짐
-async function handleResponse(res) {
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.message || '요청에 실패했습니다.');
-  }
-  return data;
-}
+import { handleResponse } from './client';
 
 export function checkLoginId(loginId) {
   return fetch(`/api/members/check-login-id?loginId=${encodeURIComponent(loginId)}`)

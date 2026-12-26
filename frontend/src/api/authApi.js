@@ -1,10 +1,4 @@
-async function handleResponse(res) {
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.message || '요청에 실패했습니다.');
-  }
-  return data;
-}
+import { handleResponse } from './client';
 
 export function login({ loginId, password }) {
   return fetch('/api/auth/login', {
