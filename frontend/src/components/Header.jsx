@@ -27,7 +27,7 @@ function Header() {
             {user ? (
               <>
                 <WriteLink to="/reviews/new">리뷰 쓰기</WriteLink>
-                <Nickname>{user.nickname}님</Nickname>
+                <Nickname to="/me">{user.nickname}님</Nickname>
                 <NavButton type="button" onClick={handleLogout}>로그아웃</NavButton>
               </>
 
@@ -73,10 +73,13 @@ const Nav = styled.nav`
   gap: 8px;
 `;
 
-const Nickname = styled.span`
+const Nickname = styled(Link)`
+  margin-right: 4px;
+  color: var(--text);
   font-size: 14px;
   font-weight: 700;
-  margin-right: 4px;
+  text-decoration: none;
+  &:hover { color: var(--accent-text); }
 `;
 
 const NavLink = styled(Link)`

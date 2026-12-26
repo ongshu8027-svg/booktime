@@ -36,14 +36,25 @@ public class ReviewService {
         return review.getReviewId();
     }
 
+    // 전체 리뷰 목록
     public PageResponse<ReviewListItem> getReviews(Long categoryId, int page, int size) {
+        return findReviews(null, categoryId, page, size);
+    }
+
+    // 내가 쓴 리뷰 목록
+    public PageResponse<ReviewListItem> getMyReviews(Long memberId, int page, int size) {
+        return findReviews(memberId, null, page, size);
+    }
+
+    // 목록 조회 공통. memberId나 categoryId가 null이면 그 조건은 빠짐
+    private PageResponse<ReviewListItem> findReviews(Long memberId, Long categoryId, int page, int size) {
         // 이상한 값 보정: page는 1 이상, size는 1~50
         int safePage = Math.max(page, 1);
         int safeSize = Math.min(Math.max(size, 1), 50);
         long offset = (long) (safePage - 1) * safeSize;
 
-        List<ReviewListItem> content = reviewMapper.findPage(categoryId, offset, safeSize);
-        long total = reviewMapper.countAll(categoryId);
+        List<ReviewListItem> content = reviewMapper.findPage(memberId, categoryId, offset, safeSize);
+        long total = reviewMapper.countAll(memberId, categoryId);
         return new PageResponse<>(content, safePage, safeSize, total);
     }
 

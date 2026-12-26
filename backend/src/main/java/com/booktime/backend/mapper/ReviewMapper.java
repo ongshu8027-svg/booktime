@@ -12,12 +12,13 @@ import java.util.List;
 public interface ReviewMapper {
     void insert(Review review);
 
-    List<ReviewListItem> findPage(@Param("categoryId") Long categoryId,
+    List<ReviewListItem> findPage(@Param("memberId") Long memberId,
+                                  @Param("categoryId") Long categoryId,
                                   @Param("offset") long offset,
                                   @Param("size") int size);
 
-    long countAll(@Param("categoryId") Long categoryId);
-
+    long countAll(@Param("memberId") Long memberId,
+                  @Param("categoryId") Long categoryId);
     ReviewDetailResponse findDetail(@Param("reviewId") Long reviewId,
                                     @Param("memberId") Long memberId);
     Review findById(Long reviewId);

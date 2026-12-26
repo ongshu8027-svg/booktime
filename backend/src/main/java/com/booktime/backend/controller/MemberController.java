@@ -9,6 +9,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.booktime.backend.dto.PageResponse;
+import com.booktime.backend.dto.ReviewListItem;
+import com.booktime.backend.security.LoginMember;
+import com.booktime.backend.service.ReviewService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @RestController
 @RequestMapping("/api/members")
@@ -16,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 public class MemberController {
 
     private final MemberService memberService;
+    private final ReviewService reviewService;
 
     @PostMapping
     public ResponseEntity<SignupResponse> signup(@Valid @RequestBody SignupRequest request) {
@@ -31,5 +37,12 @@ public class MemberController {
     @GetMapping("/check-nickname")
     public AvailabilityResponse checkNickname(@RequestParam String nickname) {
         return new AvailabilityResponse(memberService.isNicknameAvailable(nickname));
+    }
+
+    @GetMapping("/me/reviews")
+    public PageResponse<ReviewListItem> getMyReviews(@AuthenticationPrincipal LoginMember loginMember,
+                                                     @RequestParam(defaultValue = "1") int page,
+                                                     @RequestParam(defaultValue = "12") int size) {
+        return reviewService.getMyReviews(loginMember.getMemberId(), page, size);
     }
 }

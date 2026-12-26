@@ -53,3 +53,9 @@ export function updateReview(reviewId, review, coverImage) {
     body: toFormData(review, coverImage),
   }).then(handleResponse);
 }
+
+// 내가 쓴 리뷰 목록
+export function fetchMyReviews({ page = 1, size = 12 }) {
+  const params = new URLSearchParams({ page, size });
+  return fetch(`/api/members/me/reviews?${params}`).then(handleResponse);
+}

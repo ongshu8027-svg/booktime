@@ -14,8 +14,11 @@
     <!-- 목록과 개수가 같이 쓰는 조건 -->
     <sql id="listCondition">
         <where>
+            <if test="memberId != null">
+                R.MEMBER_ID = #{memberId}
+            </if>
             <if test="categoryId != null">
-                (C.CATEGORY_ID = #{categoryId} OR C.PARENT_ID = #{categoryId})
+                AND (C.CATEGORY_ID = #{categoryId} OR C.PARENT_ID = #{categoryId})
             </if>
         </where>
     </sql>

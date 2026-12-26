@@ -7,6 +7,7 @@ import SignupPage from './pages/SignupPage';
 import LoginPage from './pages/LoginPage';
 import ReviewDetailPage from './pages/ReviewDetailPage';
 import ReviewFormPage from './pages/ReviewFormPage';
+import MyPage from './pages/MyPage';
 import { useAuthStore } from './store/authStore';
 
 function App() {
@@ -32,6 +33,7 @@ function App() {
           path="/reviews/:reviewId/edit"
           element={<RequireAuth><ReviewFormPage key="edit" /></RequireAuth>}
         />
+        <Route path="/me" element={<RequireAuth><MyPage /></RequireAuth>} />
       </Routes>
     </>
   );
