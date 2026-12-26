@@ -29,7 +29,8 @@ public class SecurityConfig {
                                 "/api/members/check-nickname").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/reviews", "/api/reviews/*", "/uploads/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/categories", "/api/reviews", "/api/reviews/*",
+                                "/api/reviews/*/comments", "/uploads/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 // 로그인 안 한 사람 → 403 대신 401

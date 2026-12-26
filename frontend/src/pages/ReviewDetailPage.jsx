@@ -6,6 +6,7 @@ import BookCover from '../components/BookCover';
 import StarRating from '../components/StarRating';
 import { useAuthStore } from '../store/authStore';
 import LikeButton from '../components/LikeButton';
+import CommentList from '../components/CommentList';
 
 function ReviewDetailPage() {
   const { reviewId } = useParams(); // 주소 /reviews/2 에서 2를 꺼냄
@@ -108,6 +109,8 @@ function ReviewDetailPage() {
           {deleteError && <ErrorText role="alert">{deleteError}</ErrorText>}
         </Panel>
       </Layout>
+
+      <CommentList key={review.reviewId} reviewId={review.reviewId} />
 
       <Pager aria-label="이전글 다음글">
         {review.prevReviewId
