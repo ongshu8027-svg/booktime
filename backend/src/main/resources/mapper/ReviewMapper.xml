@@ -126,4 +126,19 @@
         DELETE FROM REVIEW WHERE REVIEW_ID = #{reviewId}
     </delete>
 
+    <!-- 좋아요 -->
+    <insert id="insertLike">
+        INSERT INTO REVIEW_LIKE (MEMBER_ID, REVIEW_ID)
+        VALUES (#{memberId}, #{reviewId})
+    </insert>
+
+    <delete id="deleteLike">
+        DELETE FROM REVIEW_LIKE
+        WHERE MEMBER_ID = #{memberId} AND REVIEW_ID = #{reviewId}
+    </delete>
+
+    <select id="countLikes" resultType="int">
+        SELECT COUNT(*) FROM REVIEW_LIKE WHERE REVIEW_ID = #{reviewId}
+    </select>
+
 </mapper>

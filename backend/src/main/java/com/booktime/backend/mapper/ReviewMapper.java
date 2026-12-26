@@ -24,4 +24,7 @@ public interface ReviewMapper {
     Review findById(Long reviewId);
     void update(Review review);
     void delete(Long reviewId);
+    void insertLike(@Param("reviewId") Long reviewId, @Param("memberId") Long memberId);
+    void deleteLike(@Param("reviewId") Long reviewId, @Param("memberId") Long memberId);
+    int countLikes(Long reviewId);
 }

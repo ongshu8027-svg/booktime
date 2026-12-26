@@ -50,3 +50,12 @@ export function fetchMyReviews({ page = 1, size = 12 }) {
   const params = new URLSearchParams({ page, size });
   return request(`/api/members/me/reviews?${params}`).then(handleResponse);
 }
+
+// 좋아요 / 좋아요 취소. 둘 다 { liked, likeCount }를 돌려받음
+export function likeReview(reviewId) {
+  return request(`/api/reviews/${reviewId}/likes`, { method: 'POST' }).then(handleResponse);
+}
+
+export function unlikeReview(reviewId) {
+  return request(`/api/reviews/${reviewId}/likes`, { method: 'DELETE' }).then(handleResponse);
+}

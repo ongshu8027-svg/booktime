@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import com.booktime.backend.dto.LikeResponse;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.util.List;
 
@@ -90,6 +92,30 @@ public class ReviewService {
         Review review = getMyReview(reviewId, memberId);
         reviewMapper.delete(reviewId);
         fileStorageService.delete(review.getCoverImage());
+    }
+
+    @Transactional
+    public LikeResponse like(Long reviewId, Long memberId) {
+        Review review = reviewMapper.findById(reviewId);
+        if (review == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 리뷰입니다.");
+        }
+        if (review.getMemberId().equals(memberId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "내가 쓴 리뷰에는 좋아요를 누를 수 없습니다.");
+        }
+        try {
+            reviewMapper.insertLike(reviewId, memberId);
+        } catch (DuplicateKeyException e) {
+            // 같은 사람이 같은 글에 두 번 누르면 DB의 복합 PK가 막아줌
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 좋아요를 누른 리뷰입니다.");
+        }
+        return new LikeResponse(true, reviewMapper.countLikes(reviewId));
+    }
+
+    @Transactional
+    public LikeResponse unlike(Long reviewId, Long memberId) {
+        reviewMapper.deleteLike(reviewId, memberId);
+        return new LikeResponse(false, reviewMapper.countLikes(reviewId));
     }
 
     // 리뷰를 찾고, 내 글이 맞는지 확인

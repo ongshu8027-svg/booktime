@@ -15,6 +15,7 @@ import com.booktime.backend.dto.ReviewListItem;
 import com.booktime.backend.dto.ReviewDetailResponse;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
+import com.booktime.backend.dto.LikeResponse;
 
 @RestController
 @RequestMapping("/api/reviews")
@@ -59,5 +60,17 @@ public class ReviewController {
     public void delete(@PathVariable Long reviewId,
                        @AuthenticationPrincipal LoginMember loginMember) {
         reviewService.delete(reviewId, loginMember.getMemberId());
+    }
+
+    @PostMapping("/{reviewId}/likes")
+    public LikeResponse like(@PathVariable Long reviewId,
+                             @AuthenticationPrincipal LoginMember loginMember) {
+        return reviewService.like(reviewId, loginMember.getMemberId());
+    }
+
+    @DeleteMapping("/{reviewId}/likes")
+    public LikeResponse unlike(@PathVariable Long reviewId,
+                               @AuthenticationPrincipal LoginMember loginMember) {
+        return reviewService.unlike(reviewId, loginMember.getMemberId());
     }
 }

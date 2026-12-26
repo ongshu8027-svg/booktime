@@ -5,109 +5,119 @@ import { deleteReview, fetchReview } from '../api/reviewApi';
 import BookCover from '../components/BookCover';
 import StarRating from '../components/StarRating';
 import { useAuthStore } from '../store/authStore';
+import LikeButton from '../components/LikeButton';
 
 function ReviewDetailPage() {
-    const { reviewId } = useParams(); // 주소 /reviews/2 에서 2를 꺼냄
-    const navigate = useNavigate();
-    const user = useAuthStore((s) => s.user);
+  const { reviewId } = useParams(); // 주소 /reviews/2 에서 2를 꺼냄
+  const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
 
-    const [review, setReview] = useState(null);
-    const [error, setError] = useState('');             // 리뷰를 못 불러왔을 때
-    const [deleteError, setDeleteError] = useState(''); // 삭제에 실패했을 때
+  const [review, setReview] = useState(null);
+  const [error, setError] = useState('');             // 리뷰를 못 불러왔을 때
+  const [deleteError, setDeleteError] = useState(''); // 삭제에 실패했을 때
 
-    // 글 번호가 바뀔 때마다(이전글/다음글) 다시 불러오기
-    useEffect(() => {
-        let ignore = false;
-        fetchReview(reviewId)
-            .then((data) => {
-                if (ignore) return;
-                setReview(data);
-                setError('');
-                setDeleteError('');
-                window.scrollTo(0, 0);
-            })
-            .catch((e) => {
-                if (!ignore) setError(e.message);
-            });
-        return () => {
-            ignore = true;
-        };
-    }, [reviewId]);
-
-    const handleDelete = async () => {
-        if (!window.confirm('이 리뷰를 삭제할까요? 삭제하면 되돌릴 수 없습니다.')) return;
-        try {
-            await deleteReview(reviewId);
-            navigate('/', { replace: true });
-        } catch (e) {
-            setDeleteError(e.message);
-        }
+  // 글 번호가 바뀔 때마다(이전글/다음글) 다시 불러오기
+  useEffect(() => {
+    let ignore = false;
+    fetchReview(reviewId)
+      .then((data) => {
+        if (ignore) return;
+        setReview(data);
+        setError('');
+        setDeleteError('');
+        window.scrollTo(0, 0);
+      })
+      .catch((e) => {
+        if (!ignore) setError(e.message);
+      });
+    return () => {
+      ignore = true;
     };
+  }, [reviewId]);
 
-    if (error) {
-        return (
-            <Page>
-                <Message role="alert">{error}</Message>
-                <Center><BackLink to="/">← 목록으로</BackLink></Center>
-            </Page>
-        );
+  const handleDelete = async () => {
+    if (!window.confirm('이 리뷰를 삭제할까요? 삭제하면 되돌릴 수 없습니다.')) return;
+    try {
+      await deleteReview(reviewId);
+      navigate('/', { replace: true });
+    } catch (e) {
+      setDeleteError(e.message);
     }
-    if (!review) {
-        return <Page><Message>불러오는 중...</Message></Page>;
-    }
+  };
 
-    // 로그인한 사람이 이 글의 작성자인지
-    const isMine = user?.memberId === review.writer.memberId;
-    const { category } = review;
-
+  if (error) {
     return (
-        <Page>
-            <BackLink to="/">← 목록으로</BackLink>
-
-            <Layout>
-                <aside>
-                    <BookCover src={review.coverImage} title={review.bookTitle} height={340} />
-                    <BookTitle>{review.bookTitle}</BookTitle>
-                    <Muted>{review.author}</Muted>
-                </aside>
-
-                <Panel>
-                    <Category>
-                        {category.parentName ? `${category.parentName} > ${category.name}` : category.name}
-                    </Category>
-                    <Title>{review.reviewTitle}</Title>
-                    <StarRating rating={review.rating} />
-                    <Info>
-                        <span>{review.writer.nickname}</span>
-                        <span>작성일 {review.createdAt.slice(0, 10)}</span>
-                        {review.readDate && <span>읽은 날짜 {review.readDate}</span>}
-                        {review.updatedAt && <span>수정됨</span>}
-                    </Info>
-
-                    <Content>{review.content}</Content>
-
-                    <Bottom>
-                        <Muted>좋아요 {review.likeCount}개</Muted>
-                        {isMine && (
-                            <Buttons>
-                                <EditLink to={`/reviews/${reviewId}/edit`}>수정</EditLink>
-                                <DeleteButton type="button" onClick={handleDelete}>삭제</DeleteButton>
-                            </Buttons>
-                        )}
-                    </Bottom>
-                    {deleteError && <ErrorText role="alert">{deleteError}</ErrorText>}
-                </Panel>
-            </Layout>
-
-            <Pager aria-label="이전글 다음글">
-                {review.prevReviewId
-                    ? <PagerLink to={`/reviews/${review.prevReviewId}`}>← 이전글</PagerLink>
-                    : <span />}
-                {review.nextReviewId
-                    && <PagerLink to={`/reviews/${review.nextReviewId}`}>다음글 →</PagerLink>}
-            </Pager>
-        </Page>
+      <Page>
+        <Message role="alert">{error}</Message>
+        <Center><BackLink to="/">← 목록으로</BackLink></Center>
+      </Page>
     );
+  }
+  if (!review) {
+    return <Page><Message>불러오는 중...</Message></Page>;
+  }
+
+  // 로그인한 사람이 이 글의 작성자인지
+  const isMine = user?.memberId === review.writer.memberId;
+  const { category } = review;
+
+  return (
+    <Page>
+      <BackLink to="/">← 목록으로</BackLink>
+
+      <Layout>
+        <aside>
+          <BookCover src={review.coverImage} title={review.bookTitle} height={340} />
+          <BookTitle>{review.bookTitle}</BookTitle>
+          <Muted>{review.author}</Muted>
+        </aside>
+
+        <Panel>
+          <Category>
+            {category.parentName ? `${category.parentName} > ${category.name}` : category.name}
+          </Category>
+          <Title>{review.reviewTitle}</Title>
+          <StarRating rating={review.rating} />
+          <Info>
+            <span>{review.writer.nickname}</span>
+            <span>작성일 {review.createdAt.slice(0, 10)}</span>
+            {review.readDate && <span>읽은 날짜 {review.readDate}</span>}
+            {review.updatedAt && <span>수정됨</span>}
+          </Info>
+
+          <Content>{review.content}</Content>
+
+          <Bottom>
+            {isMine ? (
+              <Muted>♥ 좋아요 {review.likeCount}개</Muted>
+            ) : (
+              <LikeButton
+                key={review.reviewId}
+                reviewId={review.reviewId}
+                initialLiked={review.liked}
+                initialCount={review.likeCount}
+              />
+            )}
+            {isMine && (
+              <Buttons>
+                <EditLink to={`/reviews/${reviewId}/edit`}>수정</EditLink>
+                <DeleteButton type="button" onClick={handleDelete}>삭제</DeleteButton>
+              </Buttons>
+            )}
+          </Bottom>
+          {deleteError && <ErrorText role="alert">{deleteError}</ErrorText>}
+        </Panel>
+      </Layout>
+
+      <Pager aria-label="이전글 다음글">
+        {review.prevReviewId
+          ? <PagerLink to={`/reviews/${review.prevReviewId}`}>← 이전글</PagerLink>
+          : <span />}
+        {review.nextReviewId
+          && <PagerLink to={`/reviews/${review.nextReviewId}`}>다음글 →</PagerLink>}
+      </Pager>
+    </Page>
+  );
 }
 
 const Page = styled.div`
