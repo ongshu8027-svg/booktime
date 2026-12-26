@@ -71,6 +71,13 @@ const Nav = styled.nav`
   display: flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap; /* 글자가 두 줄로 꺾이지 않게 */
+
+  /* 휴대폰처럼 좁은 화면에서는 버튼을 조금 작게 */
+  @media (max-width: 500px) {
+    gap: 0;
+    a, button { padding: 8px; font-size: 13px; }
+  }
 `;
 
 const Nickname = styled(Link)`
@@ -80,6 +87,11 @@ const Nickname = styled(Link)`
   font-weight: 700;
   text-decoration: none;
   &:hover { color: var(--accent-text); }
+  @media (max-width: 500px) {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis; /* 닉네임이 길면 ... 으로 */
+  }
 `;
 
 const NavLink = styled(Link)`
