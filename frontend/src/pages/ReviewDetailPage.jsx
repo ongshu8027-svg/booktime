@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import styled from 'styled-components';
 import { deleteReview, fetchReview } from '../api/reviewApi';
 import BookCover from '../components/BookCover';
@@ -11,6 +11,8 @@ import CommentList from '../components/CommentList';
 function ReviewDetailPage() {
   const { reviewId } = useParams(); // 주소 /reviews/2 에서 2를 꺼냄
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from ?? '/'; // 어느 목록에서 왔는지. 주소로 바로 들어왔으면 홈
   const user = useAuthStore((s) => s.user);
 
   const [review, setReview] = useState(null);
@@ -40,7 +42,7 @@ function ReviewDetailPage() {
     if (!window.confirm('이 리뷰를 삭제할까요? 삭제하면 되돌릴 수 없습니다.')) return;
     try {
       await deleteReview(reviewId);
-      navigate('/', { replace: true });
+      navigate(from, { replace: true });
     } catch (e) {
       setDeleteError(e.message);
     }
@@ -50,7 +52,7 @@ function ReviewDetailPage() {
     return (
       <Page>
         <Message role="alert">{error}</Message>
-        <Center><BackLink to="/">← 목록으로</BackLink></Center>
+        <Center><BackLink to={from}>← 목록으로</BackLink></Center>
       </Page>
     );
   }
@@ -64,7 +66,7 @@ function ReviewDetailPage() {
 
   return (
     <Page>
-      <BackLink to="/">← 목록으로</BackLink>
+      <BackLink to={from}>← 목록으로</BackLink>
 
       <Layout>
         <aside>
@@ -114,10 +116,10 @@ function ReviewDetailPage() {
 
       <Pager aria-label="이전글 다음글">
         {review.prevReviewId
-          ? <PagerLink to={`/reviews/${review.prevReviewId}`}>← 이전글</PagerLink>
+          ? <PagerLink to={`/reviews/${review.prevReviewId}`} state={{ from }}>← 이전글</PagerLink>
           : <span />}
         {review.nextReviewId
-          && <PagerLink to={`/reviews/${review.nextReviewId}`}>다음글 →</PagerLink>}
+          && <PagerLink to={`/reviews/${review.nextReviewId}`} state={{ from }}>다음글 →</PagerLink>}
       </Pager>
     </Page>
   );

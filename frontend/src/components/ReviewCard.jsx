@@ -1,11 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import BookCover from './BookCover';
 import StarRating from './StarRating';
 
 function ReviewCard({ review }) {
+  // 지금 보고 있는 목록의 주소 (예: /?keyword=나미야&sort=rating)
+  const { pathname, search } = useLocation();
+  const from = pathname + search;
   return (
-    <Card to={`/reviews/${review.reviewId}`}>
+    <Card to={`/reviews/${review.reviewId}`} state={{ from }}>
       <BookCover src={review.coverImage} title={review.bookTitle} />
       <Body>
         <Category>{review.categoryName}</Category>
