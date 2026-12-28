@@ -5,6 +5,7 @@ import { createReview, fetchReview, updateReview } from '../api/reviewApi';
 import BookCover from '../components/BookCover';
 import { useAuthStore } from '../store/authStore';
 import { fetchCategories } from '../api/categoryApi';
+import BookSearch from '../components/BookSearch';
 
 const EMPTY_FORM = {
     categoryId: null,
@@ -82,7 +83,13 @@ function ReviewFormPage() {
         setSubmitError('');
     };
 
-    const handleChange = (e) => changeField(e.target.name, e.target.value);
+        const handleChange = (e) => changeField(e.target.name, e.target.value);
+
+    // 검색에서 고른 책으로 제목과 저자 채우기 (DB 길이 제한에 맞춰 자름)
+    const handleBookSelect = (book) => {
+        changeField('bookTitle', book.title.slice(0, 200));
+        changeField('author', book.author.slice(0, 100));
+    };
 
     // 고른 카테고리가 속한 대분류
     const parent = categories.find(
@@ -157,7 +164,8 @@ function ReviewFormPage() {
 
     return (
         <Page>
-            <PageTitle>{isEdit ? '리뷰 수정하기' : '리뷰 작성하기'}</PageTitle>
+                        <PageTitle>{isEdit ? '리뷰 수정하기' : '리뷰 작성하기'}</PageTitle>
+            <BookSearch onSelect={handleBookSelect} />
 
             <Form onSubmit={handleSubmit} noValidate>
                 <CoverArea>
