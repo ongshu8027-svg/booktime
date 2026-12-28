@@ -14,11 +14,10 @@
     <!-- 목록과 개수가 같이 쓰는 조건 -->
     <sql id="listCondition">
         <where>
-            <if test="memberId != null">
-                R.MEMBER_ID = #{memberId}
-            </if>
-            <if test="categoryId != null">
-                AND (C.CATEGORY_ID = #{categoryId} OR C.PARENT_ID = #{categoryId})
+            <if test="keyword != null">
+                AND (INSTR(UPPER(R.REVIEW_TITLE), UPPER(#{keyword})) > 0
+                OR INSTR(UPPER(R.BOOK_TITLE), UPPER(#{keyword})) > 0
+                OR INSTR(UPPER(R.AUTHOR), UPPER(#{keyword})) > 0)
             </if>
         </where>
     </sql>
@@ -47,7 +46,14 @@
     <select id="findPage" resultType="com.booktime.backend.dto.ReviewListItem">
         <include refid="listSelect"/>
         <include refid="listCondition"/>
-        ORDER BY R.CREATED_AT DESC, R.REVIEW_ID DESC
+        <choose>
+            <when test="sort == 'rating'">
+                ORDER BY R.RATING DESC, R.CREATED_AT DESC, R.REVIEW_ID DESC
+            </when>
+            <otherwise>
+                ORDER BY R.CREATED_AT DESC, R.REVIEW_ID DESC
+            </otherwise>
+        </choose>
         OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
     </select>
 

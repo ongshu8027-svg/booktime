@@ -39,8 +39,9 @@ public class ReviewService {
     }
 
     // 전체 리뷰 목록
-    public PageResponse<ReviewListItem> getReviews(Long categoryId, int page, int size) {
-        return findReviews(null, categoryId, page, size);
+    public PageResponse<ReviewListItem> getReviews(Long categoryId, String keyword, String sort,
+                                                   int page, int size) {
+        return findReviews(null, categoryId, keyword, sort, page, size);
     }
 
     // 인기 리뷰 (좋아요 많은 순, 1~12개)
@@ -51,18 +52,23 @@ public class ReviewService {
 
     // 내가 쓴 리뷰 목록
     public PageResponse<ReviewListItem> getMyReviews(Long memberId, int page, int size) {
-        return findReviews(memberId, null, page, size);
+        return findReviews(memberId, null, null, "latest", page, size);
     }
 
-    // 목록 조회 공통. memberId나 categoryId가 null이면 그 조건은 빠짐
-    private PageResponse<ReviewListItem> findReviews(Long memberId, Long categoryId, int page, int size) {
+    // 목록 조회 공통. memberId, categoryId, keyword가 null이면 그 조건은 빠짐
+    private PageResponse<ReviewListItem> findReviews(Long memberId, Long categoryId, String keyword,
+                                                     String sort, int page, int size) {
         // 이상한 값 보정: page는 1 이상, size는 1~50
         int safePage = Math.max(page, 1);
         int safeSize = Math.min(Math.max(size, 1), 50);
         long offset = (long) (safePage - 1) * safeSize;
 
-        List<ReviewListItem> content = reviewMapper.findPage(memberId, categoryId, offset, safeSize);
-        long total = reviewMapper.countAll(memberId, categoryId);
+        // 검색어가 비었거나 공백뿐이면 null로 바꿔서 검색 조건을 뺌
+        String safeKeyword = StringUtils.hasText(keyword) ? keyword.trim() : null;
+
+        List<ReviewListItem> content =
+                reviewMapper.findPage(memberId, categoryId, safeKeyword, sort, offset, safeSize);
+        long total = reviewMapper.countAll(memberId, categoryId, safeKeyword);
         return new PageResponse<>(content, safePage, safeSize, total);
     }
 

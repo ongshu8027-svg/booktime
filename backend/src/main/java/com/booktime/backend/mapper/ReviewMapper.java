@@ -14,11 +14,14 @@ public interface ReviewMapper {
 
     List<ReviewListItem> findPage(@Param("memberId") Long memberId,
                                   @Param("categoryId") Long categoryId,
+                                  @Param("keyword") String keyword,
+                                  @Param("sort") String sort,
                                   @Param("offset") long offset,
                                   @Param("size") int size);
 
     long countAll(@Param("memberId") Long memberId,
-                  @Param("categoryId") Long categoryId);
+                  @Param("categoryId") Long categoryId,
+                  @Param("keyword") String keyword);
     ReviewDetailResponse findDetail(@Param("reviewId") Long reviewId,
                                     @Param("memberId") Long memberId);
     Review findById(Long reviewId);

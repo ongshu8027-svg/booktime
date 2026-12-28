@@ -36,9 +36,11 @@ public class ReviewController {
 
     @GetMapping
     public PageResponse<ReviewListItem> getReviews(@RequestParam(required = false) Long categoryId,
+                                                   @RequestParam(required = false) String keyword,
+                                                   @RequestParam(defaultValue = "latest") String sort,
                                                    @RequestParam(defaultValue = "1") int page,
                                                    @RequestParam(defaultValue = "10") int size) {
-        return reviewService.getReviews(categoryId, page, size);
+        return reviewService.getReviews(categoryId, keyword, sort, page, size);
     }
 
     @GetMapping("/popular")
