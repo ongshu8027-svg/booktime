@@ -14,6 +14,12 @@
     <!-- 목록과 개수가 같이 쓰는 조건 -->
     <sql id="listCondition">
         <where>
+            <if test="memberId != null">
+                R.MEMBER_ID = #{memberId}
+            </if>
+            <if test="categoryId != null">
+                AND (C.CATEGORY_ID = #{categoryId} OR C.PARENT_ID = #{categoryId})
+            </if>
             <if test="keyword != null">
                 AND (INSTR(UPPER(R.REVIEW_TITLE), UPPER(#{keyword})) > 0
                 OR INSTR(UPPER(R.BOOK_TITLE), UPPER(#{keyword})) > 0

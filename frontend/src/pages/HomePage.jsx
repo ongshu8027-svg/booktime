@@ -67,7 +67,7 @@ function HomePage() {
   };
 
   // 인기 리뷰는 홈 첫 화면에서만 (카테고리를 고르거나 검색하거나 2페이지로 가면 숨김)
-  const showPopular = !categoryId && !keyword && page === 1 && popular.length > 0; !categoryId && page === 1 && popular.length > 0;
+  const showPopular = !categoryId && !keyword && page === 1 && popular.length > 0;
 
   return (
     <Page>
