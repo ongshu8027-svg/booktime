@@ -1,13 +1,16 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import styled from 'styled-components';
 import { useAuthStore } from '../store/authStore';
 import { logout } from '../api/authApi';
+import SearchBar from './SearchBar';
 
 function Header() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const checked = useAuthStore((s) => s.checked);
   const clearUser = useAuthStore((s) => s.clearUser);
+  const [searchParams] = useSearchParams();
+  const keyword = searchParams.get('keyword') ?? ''; // 지금 검색 중인 단어
 
   const handleLogout = async () => {
     try {
@@ -18,10 +21,16 @@ function Header() {
     }
   };
 
+  // 어느 화면에서 검색해도 홈으로 가서 결과를 보여줌. 빈칸이면 전체 목록
+  const handleSearch = (text) => {
+    navigate(text ? `/?keyword=${encodeURIComponent(text)}` : '/');
+  };
+
   return (
     <Bar>
       <Inner>
         <Logo to="/"><span>Book</span>Time</Logo>
+        <SearchBar key={keyword} keyword={keyword} onSearch={handleSearch} />
         {checked && (
           <Nav>
             {user ? (
@@ -55,7 +64,9 @@ const Inner = styled.div`
   padding: 14px 24px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+    justify-content: space-between;
+  gap: 12px 24px;
+  @media (max-width: 700px) { flex-wrap: wrap; column-gap: 0; } /* 좁으면 검색창이 둘째 줄로 */
 `;
 
 const Logo = styled(Link)`

@@ -1,10 +1,13 @@
 import { handleResponse, request } from './client';
 
-// 리뷰 목록: categoryId가 없으면 전체
-export function fetchReviews({ categoryId, page = 1, size = 12 }) {
-  const params = new URLSearchParams({ page, size });
+// 리뷰 목록: categoryId나 keyword가 없으면 그 조건은 빼고 보냄
+export function fetchReviews({ categoryId, keyword, sort = 'latest', page = 1, size = 12 }) {
+  const params = new URLSearchParams({ page, size, sort });
   if (categoryId) {
     params.set('categoryId', categoryId);
+  }
+  if (keyword) {
+    params.set('keyword', keyword);
   }
   return request(`/api/reviews?${params}`).then(handleResponse);
 }

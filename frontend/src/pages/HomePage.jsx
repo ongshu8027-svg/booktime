@@ -11,6 +11,8 @@ function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryId = Number(searchParams.get('categoryId')) || null;
   const page = Number(searchParams.get('page')) || 1;
+  const keyword = searchParams.get('keyword') ?? '';
+  const sort = searchParams.get('sort') === 'rating' ? 'rating' : 'latest';
 
   const [categories, setCategories] = useState([]);
   const [result, setResult] = useState(null); // 목록 응답 전체 (아직 못 받았으면 null)
@@ -34,7 +36,7 @@ function HomePage() {
   // 카테고리나 페이지가 바뀔 때마다 목록 다시 불러오기
   useEffect(() => {
     let ignore = false;
-    fetchReviews({ categoryId, page })
+    fetchReviews({ categoryId, keyword, sort, page })
       .then((data) => {
         if (ignore) return;
         setResult(data);
@@ -46,35 +48,46 @@ function HomePage() {
     return () => {
       ignore = true; // 그사이 다른 칩을 눌렀으면 늦게 온 옛날 응답은 버림
     };
-  }, [categoryId, page]);
+  }, [categoryId, keyword, sort, page]);
 
-  const handleSelect = (id) => {
-    setSearchParams(id ? { categoryId: id } : {}); // 카테고리를 바꾸면 1페이지부터
+  // 지금 조건에서 바뀐 것만 덮어써서 주소에 저장. page를 안 넘기면 1페이지부터
+  const updateParams = (changes) => {
+    const next = { categoryId, keyword, sort, page: 1, ...changes };
+    const params = {};
+    if (next.categoryId) params.categoryId = next.categoryId;
+    if (next.keyword) params.keyword = next.keyword;
+    if (next.sort === 'rating') params.sort = next.sort; // 최신순은 기본값이라 생략
+    if (next.page > 1) params.page = next.page;
+    setSearchParams(params);
   };
 
   const movePage = (nextPage) => {
-    const next = { page: nextPage };
-    if (categoryId) next.categoryId = categoryId;
-    setSearchParams(next);
+    updateParams({ page: nextPage });
     window.scrollTo(0, 0);
   };
 
-  // 인기 리뷰는 홈 첫 화면에서만 (카테고리를 고르거나 2페이지로 가면 숨김)
-  const showPopular = !categoryId && page === 1 && popular.length > 0;
+  // 인기 리뷰는 홈 첫 화면에서만 (카테고리를 고르거나 검색하거나 2페이지로 가면 숨김)
+  const showPopular = !categoryId && !keyword && page === 1 && popular.length > 0; !categoryId && page === 1 && popular.length > 0;
 
   return (
     <Page>
-      <Hero>
-        <div>
-          <Eyebrow>READ · REVIEW · RECORD</Eyebrow>
-          <HeroTitle>읽은 책을 기록하고,<br />생각을 나누는 시간</HeroTitle>
-          <HeroText>나만의 독서 기록을 BookTime에 차곡차곡 쌓아보세요.</HeroText>
-        </div>
-        <HeroMark aria-hidden="true">BT.</HeroMark>
-      </Hero>
+      {!keyword && (
+        <Hero>
+          <div>
+            <Eyebrow>READ · REVIEW · RECORD</Eyebrow>
+            <HeroTitle>읽은 책을 기록하고,<br />생각을 나누는 시간</HeroTitle>
+            <HeroText>나만의 독서 기록을 BookTime에 차곡차곡 쌓아보세요.</HeroText>
+          </div>
+          <HeroMark aria-hidden="true">BT.</HeroMark>
+        </Hero>
+      )}
 
       <SectionTitle>책 둘러보기</SectionTitle>
-      <CategoryChips categories={categories} selectedId={categoryId} onSelect={handleSelect} />
+      <CategoryChips
+        categories={categories}
+        selectedId={categoryId}
+        onSelect={(id) => updateParams({ categoryId: id })}
+      />
 
       {showPopular && (
         <>
@@ -87,12 +100,32 @@ function HomePage() {
         </>
       )}
 
-      <SectionTitle>최신 리뷰</SectionTitle>
+      <ListHeader>
+        <SectionTitle>{keyword ? `'${keyword}' 검색 결과` : '전체 리뷰'}</SectionTitle>
+        <SortButtons>
+          <SortButton
+            type="button"
+            $active={sort === 'latest'}
+            aria-pressed={sort === 'latest'}
+            onClick={() => updateParams({ sort: 'latest' })}
+          >
+            최신순
+          </SortButton>
+          <SortButton
+            type="button"
+            $active={sort === 'rating'}
+            aria-pressed={sort === 'rating'}
+            onClick={() => updateParams({ sort: 'rating' })}
+          >
+            별점순
+          </SortButton>
+        </SortButtons>
+      </ListHeader>
 
       {error && <ErrorText role="alert">{error}</ErrorText>}
       {!error && !result && <Message>불러오는 중...</Message>}
       {!error && result && result.content.length === 0 && (
-        <Message>아직 등록된 리뷰가 없어요.</Message>
+        <Message>{keyword ? '검색 결과가 없어요.' : '아직 등록된 리뷰가 없어요.'}</Message>
       )}
 
       {!error && result && result.content.length > 0 && (
@@ -162,6 +195,30 @@ const HeroMark = styled.div`
 const SectionTitle = styled.h2`
   margin: 36px 0 16px;
   font-size: 22px;
+`;
+
+
+const ListHeader = styled.div`
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+`;
+
+const SortButtons = styled.div`
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  margin-bottom: 16px;
+`;
+
+const SortButton = styled.button`
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  color: ${(p) => (p.$active ? 'var(--accent-text)' : 'var(--muted)')};
+  font-size: 14px;
+  font-weight: ${(p) => (p.$active ? 700 : 400)};
 `;
 
 const Grid = styled.div`
