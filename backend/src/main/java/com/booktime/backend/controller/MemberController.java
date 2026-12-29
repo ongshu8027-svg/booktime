@@ -14,6 +14,10 @@ import com.booktime.backend.dto.ReviewListItem;
 import com.booktime.backend.security.LoginMember;
 import com.booktime.backend.service.ReviewService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.booktime.backend.domain.Member;
+import com.booktime.backend.dto.AvailabilityResponse;
+import com.booktime.backend.dto.ProfileResponse;
+import com.booktime.backend.dto.ProfileUpdateRequest;
 
 @RestController
 @RequestMapping("/api/members")
@@ -51,5 +55,17 @@ public class MemberController {
                                                        @RequestParam(defaultValue = "1") int page,
                                                        @RequestParam(defaultValue = "12") int size) {
         return reviewService.getMyBookmarks(loginMember.getMemberId(), page, size);
+    }
+
+    @GetMapping("/me")
+    public ProfileResponse getMyProfile(@AuthenticationPrincipal LoginMember loginMember) {
+        Member member = memberService.getMember(loginMember.getMemberId());
+        return new ProfileResponse(member.getLoginId(), member.getNickname(), member.getEmail());
+    }
+
+    @PatchMapping("/me")
+    public void updateMyProfile(@AuthenticationPrincipal LoginMember loginMember,
+                                @Valid @RequestBody ProfileUpdateRequest request) {
+        memberService.updateProfile(loginMember.getMemberId(), request);
     }
 }

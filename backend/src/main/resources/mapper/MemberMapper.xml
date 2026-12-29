@@ -26,4 +26,16 @@
         WHERE LOGIN_ID = #{loginId}
     </select>
 
+    <select id="findById" resultType="com.booktime.backend.domain.Member">
+        SELECT MEMBER_ID, LOGIN_ID, PASSWORD, NICKNAME, EMAIL, ROLE, STATUS, CREATED_AT
+        FROM MEMBER
+        WHERE MEMBER_ID = #{memberId}
+    </select>
+
+    <update id="updateProfile">
+        UPDATE MEMBER
+        SET NICKNAME = #{nickname}, EMAIL = #{email}
+        WHERE MEMBER_ID = #{memberId}
+    </update>
+
 </mapper>

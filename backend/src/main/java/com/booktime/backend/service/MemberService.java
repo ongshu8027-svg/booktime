@@ -1,6 +1,7 @@
 package com.booktime.backend.service;
 
 import com.booktime.backend.domain.Member;
+import com.booktime.backend.dto.ProfileUpdateRequest;
 import com.booktime.backend.dto.SignupRequest;
 import com.booktime.backend.mapper.MemberMapper;
 import lombok.RequiredArgsConstructor;
@@ -48,5 +49,31 @@ public class MemberService {
         // 3) 저장 → useGeneratedKeys 덕분에 memberId가 채워짐
         memberMapper.insert(member);
         return member.getMemberId();
+    }
+
+    // 회원 번호로 DB에서 지금 정보를 꺼냄
+    public Member getMember(Long memberId) {
+        Member member = memberMapper.findById(memberId);
+        if (member == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 회원입니다.");
+        }
+        return member;
+    }
+
+    @Transactional
+    public void updateProfile(Long memberId, ProfileUpdateRequest request) {
+        Member member = getMember(memberId);
+
+        // 바꿨을 때만 중복 확인 (그대로 두면 내 것이 걸리니까)
+        if (!member.getNickname().equals(request.getNickname())
+                && !isNicknameAvailable(request.getNickname())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 사용 중인 닉네임입니다.");
+        }
+        if (!member.getEmail().equals(request.getEmail())
+                && memberMapper.countByEmail(request.getEmail()) > 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다.");
+        }
+
+        memberMapper.updateProfile(memberId, request.getNickname(), request.getEmail());
     }
 }

@@ -1,8 +1,10 @@
 package com.booktime.backend.controller;
 
+import com.booktime.backend.domain.Member;
 import com.booktime.backend.dto.LoginRequest;
 import com.booktime.backend.dto.LoginResponse;
 import com.booktime.backend.security.LoginMember;
+import com.booktime.backend.service.MemberService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -27,6 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
+    private final MemberService memberService;
     private final SecurityContextRepository securityContextRepository =
             new HttpSessionSecurityContextRepository();
 
@@ -60,6 +63,8 @@ public class AuthController {
 
     @GetMapping("/me")
     public LoginResponse me(@AuthenticationPrincipal LoginMember loginMember) {
-        return new LoginResponse(loginMember);
+        // 세션에 저장된 정보는 로그인한 순간의 것이라, DB에서 지금 정보를 다시 꺼냄
+        Member member = memberService.getMember(loginMember.getMemberId());
+        return new LoginResponse(new LoginMember(member));
     }
 }

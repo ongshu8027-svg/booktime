@@ -2,6 +2,8 @@ package com.booktime.backend.mapper;
 
 import com.booktime.backend.domain.Member;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface MemberMapper {
@@ -10,4 +12,8 @@ public interface MemberMapper {
     int countByEmail(String email);
     void insert(Member member);
     Member findByLoginId(String loginId);
+    Member findById(Long memberId);
+    void updateProfile(@Param("memberId") Long memberId,
+                       @Param("nickname") String nickname,
+                       @Param("email") String email);
 }
