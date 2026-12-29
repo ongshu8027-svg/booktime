@@ -45,4 +45,11 @@ public class MemberController {
                                                      @RequestParam(defaultValue = "12") int size) {
         return reviewService.getMyReviews(loginMember.getMemberId(), page, size);
     }
+
+    @GetMapping("/me/bookmarks")
+    public PageResponse<ReviewListItem> getMyBookmarks(@AuthenticationPrincipal LoginMember loginMember,
+                                                       @RequestParam(defaultValue = "1") int page,
+                                                       @RequestParam(defaultValue = "12") int size) {
+        return reviewService.getMyBookmarks(loginMember.getMemberId(), page, size);
+    }
 }

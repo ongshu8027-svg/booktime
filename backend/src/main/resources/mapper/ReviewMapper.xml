@@ -175,4 +175,17 @@
         WHERE MEMBER_ID = #{memberId} AND REVIEW_ID = #{reviewId}
     </delete>
 
+    <!-- 내가 북마크한 리뷰: 최근에 북마크한 순 -->
+    <select id="findBookmarks" resultType="com.booktime.backend.dto.ReviewListItem">
+        <include refid="listSelect"/>
+        JOIN BOOKMARK B ON B.REVIEW_ID = R.REVIEW_ID
+        WHERE B.MEMBER_ID = #{memberId}
+        ORDER BY B.CREATED_AT DESC, R.REVIEW_ID DESC
+        OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+    <select id="countBookmarks" resultType="long">
+        SELECT COUNT(*) FROM BOOKMARK WHERE MEMBER_ID = #{memberId}
+    </select>
+
 </mapper>

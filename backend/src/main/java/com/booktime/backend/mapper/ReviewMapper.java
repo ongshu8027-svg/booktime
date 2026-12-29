@@ -30,7 +30,13 @@ public interface ReviewMapper {
     void insertLike(@Param("reviewId") Long reviewId, @Param("memberId") Long memberId);
     void deleteLike(@Param("reviewId") Long reviewId, @Param("memberId") Long memberId);
     int countLikes(Long reviewId);
+
     List<ReviewListItem> findPopular(int size);
     void insertBookmark(@Param("reviewId") Long reviewId, @Param("memberId") Long memberId);
     void deleteBookmark(@Param("reviewId") Long reviewId, @Param("memberId") Long memberId);
+
+    List<ReviewListItem> findBookmarks(@Param("memberId") Long memberId,
+                                       @Param("offset") long offset,
+                                       @Param("size") int size);
+    long countBookmarks(Long memberId);
 }

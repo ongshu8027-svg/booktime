@@ -55,6 +55,17 @@ public class ReviewService {
         return findReviews(memberId, null, null, "latest", page, size);
     }
 
+    // 내가 북마크한 리뷰 목록
+    public PageResponse<ReviewListItem> getMyBookmarks(Long memberId, int page, int size) {
+        int safePage = Math.max(page, 1);
+        int safeSize = Math.min(Math.max(size, 1), 50);
+        long offset = (long) (safePage - 1) * safeSize;
+
+        List<ReviewListItem> content = reviewMapper.findBookmarks(memberId, offset, safeSize);
+        long total = reviewMapper.countBookmarks(memberId);
+        return new PageResponse<>(content, safePage, safeSize, total);
+    }
+
     // 목록 조회 공통. memberId, categoryId, keyword가 null이면 그 조건은 빠짐
     private PageResponse<ReviewListItem> findReviews(Long memberId, Long categoryId, String keyword,
                                                      String sort, int page, int size) {

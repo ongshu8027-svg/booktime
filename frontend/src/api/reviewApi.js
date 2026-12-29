@@ -76,3 +76,9 @@ export function bookmarkReview(reviewId) {
 export function unbookmarkReview(reviewId) {
   return request(`/api/reviews/${reviewId}/bookmarks`, { method: 'DELETE' }).then(handleResponse);
 }
+
+// 내가 북마크한 리뷰 목록
+export function fetchMyBookmarks({ page = 1, size = 12 }) {
+  const params = new URLSearchParams({ page, size });
+  return request(`/api/members/me/bookmarks?${params}`).then(handleResponse);
+}

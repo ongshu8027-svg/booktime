@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import styled from 'styled-components';
-import { fetchMyReviews } from '../api/reviewApi';
+import { fetchMyBookmarks, fetchMyReviews } from '../api/reviewApi';
 import Pagination from '../components/Pagination';
 import ReviewCard from '../components/ReviewCard';
 import { useAuthStore } from '../store/authStore';
@@ -10,16 +10,22 @@ function MyPage() {
   const user = useAuthStore((s) => s.user);
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('page')) || 1;
+  const tab = searchParams.get('tab') === 'bookmarks' ? 'bookmarks' : 'reviews';
+  const isBookmarks = tab === 'bookmarks';
 
-  const [result, setResult] = useState(null); // 아직 못 받았으면 null
+  const [loaded, setLoaded] = useState(null); // 받은 목록과, 그게 어느 탭의 것인지
   const [error, setError] = useState('');
+
+  // 탭을 막 바꿨을 때 이전 탭의 목록이 잠깐 보이지 않게, 지금 탭의 것만 사용
+  const result = loaded?.tab === tab ? loaded.data : null;
 
   useEffect(() => {
     let ignore = false;
-    fetchMyReviews({ page })
+    const fetchList = tab === 'bookmarks' ? fetchMyBookmarks : fetchMyReviews;
+    fetchList({ page })
       .then((data) => {
         if (ignore) return;
-        setResult(data);
+        setLoaded({ tab, data });
         setError('');
       })
       .catch((e) => {
@@ -28,10 +34,10 @@ function MyPage() {
     return () => {
       ignore = true;
     };
-  }, [page]);
+  }, [tab, page]);
 
   const movePage = (nextPage) => {
-    setSearchParams({ page: nextPage });
+    setSearchParams(isBookmarks ? { tab, page: nextPage } : { page: nextPage });
     window.scrollTo(0, 0);
   };
 
@@ -41,20 +47,32 @@ function MyPage() {
         <Avatar aria-hidden="true">{user.nickname[0]}</Avatar>
         <div>
           <Nickname>{user.nickname}님의 서재</Nickname>
-          <Count>작성한 리뷰 {result ? result.totalElements : '-'}개</Count>
+          <Count>
+            {isBookmarks ? '북마크한 리뷰' : '작성한 리뷰'} {result ? result.totalElements : '-'}개
+          </Count>
         </div>
       </Profile>
 
-      <SectionTitle>내가 쓴 리뷰</SectionTitle>
+      <Tabs aria-label="마이페이지 메뉴">
+        <Tab to="/me" $active={!isBookmarks} aria-current={!isBookmarks ? 'page' : undefined}>내가 쓴 리뷰</Tab>
+        <Tab to="/me?tab=bookmarks" $active={isBookmarks} aria-current={isBookmarks ? 'page' : undefined}>북마크</Tab>
+      </Tabs>
 
       {error && <ErrorText role="alert">{error}</ErrorText>}
       {!error && !result && <Message>불러오는 중...</Message>}
 
       {!error && result && result.content.length === 0 && (
-        <Message>
-          아직 작성한 리뷰가 없어요.<br />
-          <WriteLink to="/reviews/new">첫 리뷰 쓰러 가기</WriteLink>
-        </Message>
+        isBookmarks ? (
+          <Message>
+            아직 북마크한 리뷰가 없어요.<br />
+            <WriteLink to="/">리뷰 둘러보러 가기</WriteLink>
+          </Message>
+        ) : (
+          <Message>
+            아직 작성한 리뷰가 없어요.<br />
+            <WriteLink to="/reviews/new">첫 리뷰 쓰러 가기</WriteLink>
+          </Message>
+        )
       )}
 
       {!error && result && result.content.length > 0 && (
@@ -113,9 +131,21 @@ const Count = styled.p`
   color: var(--muted);
 `;
 
-const SectionTitle = styled.h2`
-  margin: 36px 0 16px;
-  font-size: 22px;
+const Tabs = styled.nav`
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 20px;
+  border-bottom: 1px solid var(--line);
+`;
+
+const Tab = styled(Link)`
+  margin-bottom: -1px; /* 아래 회색 선과 겹치게 */
+  padding: 12px 14px;
+  border-bottom: 2px solid ${(p) => (p.$active ? 'var(--accent)' : 'transparent')};
+  color: ${(p) => (p.$active ? 'var(--accent-text)' : 'var(--muted)')};
+  font-size: 16px;
+  font-weight: ${(p) => (p.$active ? 700 : 400)};
+  text-decoration: none;
 `;
 
 const Grid = styled.div`
