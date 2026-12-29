@@ -18,3 +18,17 @@ export function signup({ loginId, password, nickname, email }) {
     body: JSON.stringify({ loginId, password, nickname, email }),
   }).then(handleResponse);
 }
+
+// 내 정보 보기 { loginId, nickname, email }
+export function fetchMyProfile() {
+  return request('/api/members/me').then(handleResponse);
+}
+
+// 내 정보 수정 (닉네임, 이메일)
+export function updateMyProfile({ nickname, email }) {
+  return request('/api/members/me', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nickname, email }),
+  }).then(handleResponse);
+}
