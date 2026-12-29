@@ -81,4 +81,16 @@ public class ReviewController {
                                @AuthenticationPrincipal LoginMember loginMember) {
         return reviewService.unlike(reviewId, loginMember.getMemberId());
     }
+
+    @PostMapping("/{reviewId}/bookmarks")
+    public void bookmark(@PathVariable Long reviewId,
+                         @AuthenticationPrincipal LoginMember loginMember) {
+        reviewService.bookmark(reviewId, loginMember.getMemberId());
+    }
+
+    @DeleteMapping("/{reviewId}/bookmarks")
+    public void unbookmark(@PathVariable Long reviewId,
+                           @AuthenticationPrincipal LoginMember loginMember) {
+        reviewService.unbookmark(reviewId, loginMember.getMemberId());
+    }
 }

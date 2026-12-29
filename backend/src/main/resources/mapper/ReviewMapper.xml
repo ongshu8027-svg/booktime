@@ -165,5 +165,14 @@
     <select id="countLikes" resultType="int">
         SELECT COUNT(*) FROM REVIEW_LIKE WHERE REVIEW_ID = #{reviewId}
     </select>
+    <insert id="insertBookmark">
+        INSERT INTO BOOKMARK (MEMBER_ID, REVIEW_ID)
+        VALUES (#{memberId}, #{reviewId})
+    </insert>
+
+    <delete id="deleteBookmark">
+        DELETE FROM BOOKMARK
+        WHERE MEMBER_ID = #{memberId} AND REVIEW_ID = #{reviewId}
+    </delete>
 
 </mapper>

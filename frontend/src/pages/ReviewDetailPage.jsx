@@ -6,6 +6,7 @@ import BookCover from '../components/BookCover';
 import StarRating from '../components/StarRating';
 import { useAuthStore } from '../store/authStore';
 import LikeButton from '../components/LikeButton';
+import BookmarkButton from '../components/BookmarkButton';
 import CommentList from '../components/CommentList';
 
 function ReviewDetailPage() {
@@ -94,12 +95,19 @@ function ReviewDetailPage() {
             {isMine ? (
               <Muted>♥ 좋아요 {review.likeCount}개</Muted>
             ) : (
-              <LikeButton
-                key={review.reviewId}
-                reviewId={review.reviewId}
-                initialLiked={review.liked}
-                initialCount={review.likeCount}
-              />
+              <Buttons>
+                <LikeButton
+                  key={`like-${review.reviewId}`}
+                  reviewId={review.reviewId}
+                  initialLiked={review.liked}
+                  initialCount={review.likeCount}
+                />
+                <BookmarkButton
+                  key={`bookmark-${review.reviewId}`}
+                  reviewId={review.reviewId}
+                  initialBookmarked={review.bookmarked}
+                />
+              </Buttons>
             )}
             {isMine && (
               <Buttons>

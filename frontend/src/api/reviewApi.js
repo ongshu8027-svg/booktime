@@ -67,3 +67,12 @@ export function likeReview(reviewId) {
 export function unlikeReview(reviewId) {
   return request(`/api/reviews/${reviewId}/likes`, { method: 'DELETE' }).then(handleResponse);
 }
+
+// 북마크 / 북마크 취소. 돌려받는 값은 없음
+export function bookmarkReview(reviewId) {
+  return request(`/api/reviews/${reviewId}/bookmarks`, { method: 'POST' }).then(handleResponse);
+}
+
+export function unbookmarkReview(reviewId) {
+  return request(`/api/reviews/${reviewId}/bookmarks`, { method: 'DELETE' }).then(handleResponse);
+}

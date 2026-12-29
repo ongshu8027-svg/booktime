@@ -130,6 +130,27 @@ public class ReviewService {
         return new LikeResponse(false, reviewMapper.countLikes(reviewId));
     }
 
+    @Transactional
+    public void bookmark(Long reviewId, Long memberId) {
+        // 1) 리뷰를 찾아보고, 없으면 404
+        Review review = reviewMapper.findById(reviewId);
+        if (review == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 리뷰입니다.");
+        }
+
+        // 2) 저장해보고, 이미 있으면 409
+        try {
+            reviewMapper.insertBookmark(reviewId, memberId);
+        } catch (DuplicateKeyException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 북마크한 리뷰입니다.");
+        }
+    }
+
+    @Transactional
+    public void unbookmark(Long reviewId, Long memberId) {
+        reviewMapper.deleteBookmark(reviewId, memberId);
+    }
+
     // 리뷰를 찾고, 내 글이 맞는지 확인
     private Review getMyReview(Long reviewId, Long memberId) {
         Review review = reviewMapper.findById(reviewId);
