@@ -16,4 +16,6 @@ public interface MemberMapper {
     void updateProfile(@Param("memberId") Long memberId,
                        @Param("nickname") String nickname,
                        @Param("email") String email);
+    void updatePassword(@Param("memberId") Long memberId,
+                        @Param("password") String password);
 }

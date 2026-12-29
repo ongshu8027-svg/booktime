@@ -1,6 +1,7 @@
 package com.booktime.backend.service;
 
 import com.booktime.backend.domain.Member;
+import com.booktime.backend.dto.PasswordChangeRequest;
 import com.booktime.backend.dto.ProfileUpdateRequest;
 import com.booktime.backend.dto.SignupRequest;
 import com.booktime.backend.mapper.MemberMapper;
@@ -75,5 +76,18 @@ public class MemberService {
         }
 
         memberMapper.updateProfile(memberId, request.getNickname(), request.getEmail());
+    }
+
+    @Transactional
+    public void changePassword(Long memberId, PasswordChangeRequest request) {
+        Member member = getMember(memberId);
+
+        // 1) 현재 비밀번호가 맞는지 확인 (로그인한 사람이 진짜 본인인지)
+        if (!passwordEncoder.matches(request.getCurrentPassword(), member.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "현재 비밀번호가 올바르지 않습니다.");
+        }
+
+        // 2) 새 비밀번호는 암호화해서 저장
+        memberMapper.updatePassword(memberId, passwordEncoder.encode(request.getNewPassword()));
     }
 }

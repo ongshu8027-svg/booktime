@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import styled from 'styled-components';
 import { fetchMyBookmarks, fetchMyReviews } from '../api/reviewApi';
 import Pagination from '../components/Pagination';
+import PasswordForm from '../components/PasswordForm';
 import ProfileForm from '../components/ProfileForm';
 import ReviewCard from '../components/ReviewCard';
 import { useAuthStore } from '../store/authStore';
@@ -64,7 +65,12 @@ function MyPage() {
                 <Tab to="/me?tab=profile" $active={isProfile} aria-current={isProfile ? 'page' : undefined}>내 정보</Tab>
             </Tabs>
 
-            {isProfile && <ProfileForm />}
+            {isProfile && (
+                <ProfileGrid>
+                    <ProfileForm />
+                    <PasswordForm />
+                </ProfileGrid>
+            )}
 
             {!isProfile && error && <ErrorText role="alert">{error}</ErrorText>}
             {!isProfile && !error && !result && <Message>불러오는 중...</Message>}
@@ -154,6 +160,14 @@ const Tab = styled(Link)`
   font-size: 16px;
   font-weight: ${(p) => (p.$active ? 700 : 400)};
   text-decoration: none;
+`;
+
+/* 넓으면 두 칸, 좁으면 한 칸 */
+const ProfileGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: 20px;
 `;
 
 const Grid = styled.div`

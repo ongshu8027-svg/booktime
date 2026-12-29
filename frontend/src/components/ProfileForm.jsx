@@ -103,7 +103,6 @@ const Card = styled.form`
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 480px;
   padding: 28px;
   background: var(--card);
   border: 1px solid var(--line);

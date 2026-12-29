@@ -32,3 +32,12 @@ export function updateMyProfile({ nickname, email }) {
     body: JSON.stringify({ nickname, email }),
   }).then(handleResponse);
 }
+
+// 비밀번호 변경
+export function changePassword({ currentPassword, newPassword }) {
+  return request('/api/members/me/password', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  }).then(handleResponse);
+}

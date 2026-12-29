@@ -17,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.booktime.backend.domain.Member;
 import com.booktime.backend.dto.AvailabilityResponse;
 import com.booktime.backend.dto.ProfileResponse;
+import com.booktime.backend.dto.PasswordChangeRequest;
 import com.booktime.backend.dto.ProfileUpdateRequest;
 
 @RestController
@@ -67,5 +68,11 @@ public class MemberController {
     public void updateMyProfile(@AuthenticationPrincipal LoginMember loginMember,
                                 @Valid @RequestBody ProfileUpdateRequest request) {
         memberService.updateProfile(loginMember.getMemberId(), request);
+    }
+
+    @PatchMapping("/me/password")
+    public void changePassword(@AuthenticationPrincipal LoginMember loginMember,
+                               @Valid @RequestBody PasswordChangeRequest request) {
+        memberService.changePassword(loginMember.getMemberId(), request);
     }
 }

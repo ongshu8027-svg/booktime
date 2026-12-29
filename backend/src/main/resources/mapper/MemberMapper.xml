@@ -38,4 +38,10 @@
         WHERE MEMBER_ID = #{memberId}
     </update>
 
+    <update id="updatePassword">
+        UPDATE MEMBER
+        SET PASSWORD = #{password}
+        WHERE MEMBER_ID = #{memberId}
+    </update>
+
 </mapper>
