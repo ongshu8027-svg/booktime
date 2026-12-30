@@ -4,6 +4,7 @@ import com.booktime.backend.domain.Member;
 import com.booktime.backend.dto.PasswordChangeRequest;
 import com.booktime.backend.dto.ProfileUpdateRequest;
 import com.booktime.backend.dto.SignupRequest;
+import com.booktime.backend.dto.WithdrawRequest;
 import com.booktime.backend.mapper.MemberMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -55,7 +56,7 @@ public class MemberService {
     // 회원 번호로 DB에서 지금 정보를 꺼냄
     public Member getMember(Long memberId) {
         Member member = memberMapper.findById(memberId);
-        if (member == null) {
+        if (member == null || !"ACTIVE".equals(member.getStatus())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "존재하지 않는 회원입니다.");
         }
         return member;
@@ -89,5 +90,17 @@ public class MemberService {
 
         // 2) 새 비밀번호는 암호화해서 저장
         memberMapper.updatePassword(memberId, passwordEncoder.encode(request.getNewPassword()));
+    }
+
+    @Transactional
+    public void withdraw(Long memberId, WithdrawRequest request) {
+        Member member = getMember(memberId);
+
+        // 되돌릴 수 없는 일이라 비밀번호로 본인인지 한 번 더 확인
+        if (!passwordEncoder.matches(request.getPassword(), member.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "비밀번호가 올바르지 않습니다.");
+        }
+
+        memberMapper.withdraw(memberId);
     }
 }

@@ -5,7 +5,7 @@
 
     <!-- 오래된 댓글부터 -->
     <select id="findByReviewId" resultType="com.booktime.backend.dto.CommentResponse">
-        SELECT RC.COMMENT_ID, RC.MEMBER_ID, M.NICKNAME, RC.CONTENT, RC.CREATED_AT
+        SELECT RC.COMMENT_ID, RC.MEMBER_ID, CASE WHEN M.STATUS = 'WITHDRAWN' THEN '탈퇴한 회원' ELSE M.NICKNAME END AS NICKNAME, RC.CONTENT, RC.CREATED_AT
         FROM REVIEW_COMMENT RC
         JOIN MEMBER M ON M.MEMBER_ID = RC.MEMBER_ID
         WHERE RC.REVIEW_ID = #{reviewId}

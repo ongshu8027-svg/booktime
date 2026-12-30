@@ -18,4 +18,5 @@ public interface MemberMapper {
                        @Param("email") String email);
     void updatePassword(@Param("memberId") Long memberId,
                         @Param("password") String password);
+    void withdraw(Long memberId);
 }

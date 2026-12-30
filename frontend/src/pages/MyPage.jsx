@@ -6,6 +6,7 @@ import Pagination from '../components/Pagination';
 import PasswordForm from '../components/PasswordForm';
 import ProfileForm from '../components/ProfileForm';
 import ReviewCard from '../components/ReviewCard';
+import WithdrawSection from '../components/WithdrawSection';
 import { useAuthStore } from '../store/authStore';
 
 function MyPage() {
@@ -66,10 +67,13 @@ function MyPage() {
             </Tabs>
 
             {isProfile && (
-                <ProfileGrid>
-                    <ProfileForm />
-                    <PasswordForm />
-                </ProfileGrid>
+                <>
+                    <ProfileGrid>
+                        <ProfileForm />
+                        <PasswordForm />
+                    </ProfileGrid>
+                    <WithdrawSection />
+                </>
             )}
 
             {!isProfile && error && <ErrorText role="alert">{error}</ErrorText>}

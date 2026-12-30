@@ -41,3 +41,12 @@ export function changePassword({ currentPassword, newPassword }) {
     body: JSON.stringify({ currentPassword, newPassword }),
   }).then(handleResponse);
 }
+
+// 회원 탈퇴
+export function withdraw({ password }) {
+  return request('/api/members/me', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  }).then(handleResponse);
+}

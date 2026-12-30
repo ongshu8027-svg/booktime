@@ -19,6 +19,9 @@ import com.booktime.backend.dto.AvailabilityResponse;
 import com.booktime.backend.dto.ProfileResponse;
 import com.booktime.backend.dto.PasswordChangeRequest;
 import com.booktime.backend.dto.ProfileUpdateRequest;
+import com.booktime.backend.dto.WithdrawRequest;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @RestController
 @RequestMapping("/api/members")
@@ -74,5 +77,16 @@ public class MemberController {
     public void changePassword(@AuthenticationPrincipal LoginMember loginMember,
                                @Valid @RequestBody PasswordChangeRequest request) {
         memberService.changePassword(loginMember.getMemberId(), request);
+    }
+
+    @DeleteMapping("/me")
+    public void withdraw(@AuthenticationPrincipal LoginMember loginMember,
+                         @Valid @RequestBody WithdrawRequest request,
+                         HttpSession session) {
+        memberService.withdraw(loginMember.getMemberId(), request);
+
+        // 세션을 끊어야 탈퇴한 뒤에 계속 글을 쓰지 못함
+        session.invalidate();
+        SecurityContextHolder.clearContext();
     }
 }

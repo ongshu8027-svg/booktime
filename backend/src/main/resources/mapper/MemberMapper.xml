@@ -44,4 +44,13 @@
         WHERE MEMBER_ID = #{memberId}
     </update>
 
+    <!-- 회원 줄은 남기고, 개인정보만 지움 (닉네임과 이메일은 중복이 안 되게 회원 번호를 붙임) -->
+    <update id="withdraw">
+        UPDATE MEMBER
+        SET STATUS = 'WITHDRAWN',
+        NICKNAME = '탈퇴한 회원' || MEMBER_ID,
+        EMAIL = 'withdrawn-' || MEMBER_ID
+        WHERE MEMBER_ID = #{memberId}
+    </update>
+
 </mapper>
